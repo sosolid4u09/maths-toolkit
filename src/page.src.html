@@ -7,101 +7,247 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: a squared-paper exercise book. She writes on the paper with her Pencil; the coach talks above the sum. */
-:root{--bg:#e9f0f8;--paper:#fbfdff;--line:#cddff2;--ink:#1f3a6e;--soft:#5b6f92;--card:#ffffff;--accent:#f2a91c;--good:#1d8a5b;--bad:#d1432f;--goodbg:#e2f5ec;--badbg:#fde9e5;
+/* Layout idea: a wizard school at night. She practises on parchment with her Pencil; the coach talks above the sum. */
+:root{color-scheme:dark;--bg:#110b2b;--paper:#241a4f;--line:#3b2f72;--ink:#f4eeff;--soft:#bdb2e6;--card:#1c1443;--accent:#f5c242;--gold2:#ffe7a1;--good:#4fd39a;--bad:#ff8270;--goodbg:#123a2e;--badbg:#4a1e2a;
 --display:"Fredoka","Trebuchet MS",sans-serif;--body:"Lexend","Segoe UI",sans-serif;--cell:clamp(56px,13vw,100px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1727;--paper:#17233a;--line:#2b3d60;--ink:#e6eefb;--soft:#9db0d0;--card:#1b2944;--accent:#f2a91c;--good:#4fc48f;--bad:#ff7b66;--goodbg:#143a2c;--badbg:#45201b}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1727;--paper:#17233a;--line:#2b3d60;--ink:#e6eefb;--soft:#9db0d0;--card:#1b2944;--accent:#f2a91c;--good:#4fc48f;--bad:#ff7b66;--goodbg:#143a2c;--badbg:#45201b}
+/* the parchment she writes on: dark ink on warm paper */
+.parch{--paper:#f8eed6;--line:#e3d2a6;--ink:#2a1d55;--soft:#6f6194;--card:#fffaee;--accent:#e39b12;--good:#1d8a5b;--bad:#c63a2a;--goodbg:#dff3e8;--badbg:#fbe3dc;color:var(--ink)}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(1200px 700px at 80% -10%,#3b2a85 0%,transparent 60%),radial-gradient(900px 600px at -10% 30%,#2a1a63 0%,transparent 55%),linear-gradient(#150d36,#0b0720 70%);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.view{max-width:1040px;margin:0 auto;padding:20px 16px 32px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.view{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:20px 16px 40px}
 [hidden]{display:none!important}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky i{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.gold{background:linear-gradient(180deg,#fff3c4 0%,#f5c242 55%,#c98a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.linkbtn{background:rgba(255,255,255,.04);border:2px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 20px;border-radius:14px;border:0;font-family:var(--display);font-size:19px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.goldbtn{background:linear-gradient(#ffe08a,#f5b82e);color:#2a1d55;box-shadow:0 4px 0 #a86f08,0 0 22px rgba(245,194,66,.35)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+/* pop-ups and toasts */
+.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,24,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mbox{position:relative;width:min(440px,100%);background:linear-gradient(#2b1f63,#1a1242);border:2px solid #f5c24288;border-radius:24px;padding:26px 22px 22px;text-align:center;box-shadow:0 0 60px rgba(245,194,66,.25);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.mbox h2{font-size:30px;margin:8px 0 6px}
+.mbox p{margin:0 0 16px;color:var(--soft)}
+.mbox input{width:100%;height:54px;border-radius:14px;border:2px solid var(--line);background:#120b30;color:var(--ink);font:500 22px var(--display);text-align:center;margin-bottom:14px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.burst{position:absolute;left:50%;top:70px;width:0;height:0;pointer-events:none}
+.burst b{position:absolute;width:10px;height:10px;margin:-5px;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);background:var(--accent);animation:fly 1.1s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.3) rotate(160deg);opacity:0}}
+.toast{position:fixed;left:50%;bottom:22px;z-index:15;transform:translateX(-50%);background:linear-gradient(#2b1f63,#1a1242);border:2px solid #f5c24299;color:var(--ink);border-radius:18px;padding:12px 20px;font-family:var(--display);font-size:19px;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center;max-width:92vw;animation:rise .4s ease-out}
+.toast small{display:block;font-family:var(--body);font-size:14px;color:var(--soft)}
+@keyframes rise{0%{transform:translate(-50%,30px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="sky" id="sky" aria-hidden="true"></div>
 
 <!-- ============ TOOLKIT HOME ============ -->
 <style>
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.top h1{font-size:clamp(28px,5vw,40px)}
-.top p{margin:4px 0 0;color:var(--soft)}
-.linkbtn{background:none;border:2px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--soft);text-decoration:none;font-size:15px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.tool{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left;text-decoration:none;color:inherit}
-a.tool{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
-a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.tool h2{font-size:23px}
-.tool .eg{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;line-height:1.25;align-self:flex-start;text-align:right}
-.tool .eg u{text-decoration:none;border-bottom:3px solid var(--ink);display:inline-block}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:24px 22px 120px;margin-bottom:22px;background:linear-gradient(160deg,rgba(80,58,170,.55),rgba(24,14,62,.6));border:2px solid #ffffff1a}
+.hero .moon{position:absolute;right:28px;top:22px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#f7e3a0 60%,#e9c86a);box-shadow:0 0 40px 10px rgba(255,236,170,.35)}
+.hero .moon::after{content:"";position:absolute;width:62px;height:62px;border-radius:50%;left:26px;top:-8px;background:#3a2a82;opacity:.0}
+.hero .castle{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:auto}
+.toprow{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:0}
+.hero h1{position:relative;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:6px 0 6px;max-width:16ch}
+.hero .lead{position:relative;margin:0;color:var(--soft);max-width:40ch}
+.rankcard{position:relative;display:flex;gap:16px;align-items:center;margin-top:18px;background:rgba(10,6,30,.55);border:2px solid #f5c24255;border-radius:20px;padding:14px 16px;max-width:520px}
+.rankcard svg{flex:none}
+.rankcard .rn{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.1}
+.rankcard .pts{color:var(--gold2);font-size:15px}
+.bar{height:12px;border-radius:6px;background:#ffffff14;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f5c242,#ffe7a1);box-shadow:0 0 12px #f5c242}
+.rankcard .nx{font-size:14px;color:var(--soft)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 24px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px}
+.chip b{font-family:var(--display);font-size:20px;color:var(--gold2)}
+.shelf{font-size:26px;margin:6px 0 12px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:30px}
+.tool{position:relative;background:linear-gradient(170deg,var(--tc,#5b3fd1) 0%,#1c1443 62%);border:2px solid #ffffff22;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.tool::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:6px;border-radius:3px;background:#00000033}
+.tool .sp{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);padding-left:10px}
+.tool h2{font-size:24px;padding-left:10px}
+.tool .eg{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;background:#f8eed6;color:#2a1d55;border-radius:12px;padding:10px 14px;white-space:pre;line-height:1.25;align-self:flex-start;text-align:right;margin-left:10px;box-shadow:inset 0 0 0 1px #e3d2a6}
+.tool .eg u{text-decoration:none;border-bottom:3px solid #2a1d55;display:inline-block}
+.tool .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-left:10px}
+.tool .acts2 .btn{height:46px;font-size:17px;padding:0 16px}
 .pips{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
-.pip{width:22px;height:10px;border-radius:5px;background:var(--line)}
-.pip.on{background:var(--accent)}
-.tool.locked{border-style:dashed;color:var(--soft)}
-.tool .go{font-family:var(--display);font-weight:600;font-size:18px}
+.tool .pips,.tool .stat{padding-left:10px}
+.tool .stat{font-size:14px;color:var(--soft)}
+.pip{width:22px;height:10px;border-radius:5px;background:#ffffff22}
+.pip.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.panel{background:rgba(28,20,67,.85);border:2px solid #ffffff1a;border-radius:22px;padding:18px}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:6px}
+.ladder li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;color:var(--soft)}
+.ladder li .lv{font-family:var(--display);font-weight:600;font-size:17px;color:inherit;flex:1}
+.ladder li small{font-size:13px}
+.ladder li.got{color:var(--ink)}
+.ladder li.now{background:linear-gradient(90deg,#f5c24233,transparent);outline:2px solid #f5c24288;color:var(--ink)}
+.ladder li.locked{opacity:.5}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;line-height:1.2;color:var(--ink)}
+.badge.off{opacity:.35;filter:grayscale(1)}
+.badge b{font-family:var(--display);font-size:14px;font-weight:600}
 </style>
 <section class="view" id="v-home">
-  <div class="top">
-    <div>
-      <h1>Maths Toolkit</h1>
-      <p>Pick a tool, grab your Pencil, and write the working out just like on paper.</p>
+  <div class="hero">
+    <div class="moon"></div>
+    <div class="toprow">
+      <p class="kicker">Maths Toolkit &middot; School of Number Magic</p>
+      <a class="linkbtn" href="#grown-ups" style="position:relative;z-index:2;margin-right:96px">For grown-ups</a>
     </div>
-    <a class="linkbtn" href="#grown-ups">For grown-ups</a>
+    <h1><span class="gold">Welcome back,</span><br><span id="h-name">young witch</span></h1>
+    <p class="lead" id="h-lead">Pick a spellbook, grab your Pencil and write the working out just like on paper.</p>
+    <div class="rankcard">
+      <div id="h-crest"></div>
+      <div style="flex:1;min-width:0">
+        <div class="rn" id="h-rank">Unsparked</div>
+        <div class="pts" id="h-pts">0 points</div>
+        <div class="bar"><i id="h-bar" style="width:0%"></i></div>
+        <div class="nx" id="h-next">50 points to First-Year</div>
+      </div>
+    </div>
+    <svg class="castle" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1046"/><stop offset="1" stop-color="#0b0720"/></linearGradient></defs>
+      <g fill="url(#cg)">
+        <path d="M0 120V96Q80 78 170 88T330 84T470 90T600 82V120Z"/>
+        <rect x="380" y="60" width="26" height="40"/><polygon points="376,60 393,24 410,60"/>
+        <rect x="414" y="44" width="34" height="56"/><polygon points="410,44 431,0 452,44"/>
+        <rect x="452" y="66" width="70" height="34"/>
+        <path d="M452 66v-8h8v8h8v-8h8v8h8v-8h8v8h8v-8h8v8h8v-8h6v8z"/>
+        <rect x="522" y="52" width="24" height="48"/><polygon points="518,52 534,18 550,52"/>
+        <rect x="350" y="76" width="30" height="24"/><polygon points="347,76 365,50 383,76"/>
+      </g>
+      <g fill="#ffd773"><rect x="427" y="56" width="8" height="12" rx="4"/><rect x="389" y="70" width="7" height="10" rx="3.5"/><rect x="530" y="62" width="7" height="10" rx="3.5"/><rect x="470" y="76" width="6" height="9" rx="3"/><rect x="494" y="76" width="6" height="9" rx="3"/><rect x="361" y="84" width="6" height="8" rx="3"/></g>
+      <path d="M431 0v-0" stroke="#ffd773"/>
+    </svg>
   </div>
+
+  <div class="chips">
+    <div class="chip">Daily streak <b id="c-streak">0</b></div>
+    <div class="chip">Spells cast <b id="c-done">0</b></div>
+    <div class="chip">Badges <b id="c-badges">0</b></div>
+  </div>
+
+  <h2 class="shelf">Your spellbooks</h2>
   <div class="tools">
-    <a class="tool" href="#add">
+    <div class="tool" style="--tc:#3f6fd8">
+      <div class="sp">Spellbook I</div>
       <h2>Column addition</h2>
       <div class="eg">  4 7
 <u>+ 3 8</u>
   8 5</div>
-      <div class="pips" id="pips-add"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
-      <div id="stat-add">No questions yet</div>
-      <div class="go">Practise &rarr;</div>
-    </a>
-    <a class="tool" href="#mul">
-      <h2>Short multiplication</h2>
-      <div class="eg">  4 6
-<u>×   7</u>
-3 2 2</div>
-      <div class="pips" id="pips-mul"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
-      <div id="stat-mul">No questions yet</div>
-      <div class="go">Practise &rarr;</div>
-    </a>
-    <a class="tool" href="#sub">
+      <div class="pips" id="pips-add"></div>
+      <div class="stat" id="stat-add">No questions yet</div>
+      <div class="acts2"><a class="btn goldbtn" href="#add">Practise</a><a class="btn ghost" href="#teach-add">Teach me</a></div>
+    </div>
+    <div class="tool" style="--tc:#c0418a">
+      <div class="sp">Spellbook II</div>
       <h2>Column subtraction</h2>
       <div class="eg">  5 2
 <u>− 3 7</u>
   1 5</div>
-      <div class="pips" id="pips-sub"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
-      <div id="stat-sub">No questions yet</div>
-      <div class="go">Practise &rarr;</div>
-    </a>
-    <a class="tool" href="#long">
+      <div class="pips" id="pips-sub"></div>
+      <div class="stat" id="stat-sub">No questions yet</div>
+      <div class="acts2"><a class="btn goldbtn" href="#sub">Practise</a><a class="btn ghost" href="#teach-sub">Teach me</a></div>
+    </div>
+    <div class="tool" style="--tc:#1f9a7a">
+      <div class="sp">Spellbook III</div>
+      <h2>Short multiplication</h2>
+      <div class="eg">  4 6
+<u>×   7</u>
+3 2 2</div>
+      <div class="pips" id="pips-mul"></div>
+      <div class="stat" id="stat-mul">No questions yet</div>
+      <div class="acts2"><a class="btn goldbtn" href="#mul">Practise</a><a class="btn ghost" href="#teach-mul">Teach me</a></div>
+    </div>
+    <div class="tool" style="--tc:#b9741c">
+      <div class="sp">Spellbook IV</div>
       <h2>Long multiplication</h2>
       <div class="eg">    3 4
 <u>×   2 6</u>
   2 0 4
 <u>+ 6 8 0</u>
   8 8 4</div>
-      <div class="pips" id="pips-long"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
-      <div id="stat-long">No questions yet</div>
-      <div class="go">Practise &rarr;</div>
-    </a>
+      <div class="pips" id="pips-long"></div>
+      <div class="stat" id="stat-long">No questions yet</div>
+      <div class="acts2"><a class="btn goldbtn" href="#long">Practise</a><a class="btn ghost" href="#teach-long">Teach me</a></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h2 class="shelf">The tower</h2>
+      <ol class="ladder" id="ladder"></ol>
+    </div>
+    <div class="panel">
+      <h2 class="shelf">Badges</h2>
+      <div class="badges" id="badges"></div>
+    </div>
   </div>
 </section>
+
+<!-- ============ TEACH ME ============ -->
+<style>
+.lesson{border-radius:24px;padding:20px 18px;background:var(--paper);border:2px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.lesson .dots{display:flex;gap:6px;margin-bottom:12px}
+.lesson .dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.lesson .dots i.on{background:var(--accent)}
+.lesson h3{font-size:28px;margin-bottom:6px}
+.lesson .lt{font-size:20px;line-height:1.5;margin:0 0 16px;max-width:60ch}
+.pic{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:center;min-height:200px;padding:16px;border-radius:18px;background:var(--card);border:2px dashed var(--line);margin-bottom:16px;animation:fadein .4s ease-out}
+@keyframes fadein{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+.ms{display:grid;font-family:var(--display);font-weight:500;font-size:44px;font-variant-numeric:tabular-nums;line-height:1}
+.ms span{width:52px;height:60px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:10px}
+.ms span.sm{height:34px;font-size:24px;color:var(--good)}
+.ms span.ln{border-top:4px solid var(--ink);border-radius:0}
+.ms span.hl{background:#f5c24259;box-shadow:inset 0 0 0 2px var(--accent)}
+.ms span.new{color:var(--good)}
+.ms span.st::after{content:"";position:absolute;left:14%;right:14%;top:50%;border-top:4px solid var(--good);transform:rotate(-38deg)}
+.ms span.lab{font-family:var(--body);font-size:14px;color:var(--soft);font-weight:600}
+.ms span .t1{position:absolute;left:2px;top:4px;font-size:22px;color:var(--good)}
+.picnote{font-family:var(--display);font-size:22px;text-align:center;line-height:1.3}
+.picnote small{display:block;font-family:var(--body);font-size:15px;color:var(--soft)}
+.lnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.lesson .btn.ghost{color:var(--ink);background:var(--card)}
+</style>
+<section class="view" id="v-teach" hidden>
+  <div class="pbar">
+    <a class="linkbtn" href="#home">&larr; Toolkit</a>
+    <h2 id="t-title">Teach me</h2>
+  </div>
+  <div class="lesson parch">
+    <div class="dots" id="t-dots"></div>
+    <h3 id="t-h"></h3>
+    <p class="lt" id="t-t"></p>
+    <div class="pic" id="t-pic"></div>
+    <div class="lnav">
+      <button type="button" class="btn ghost" id="t-back">&larr; Back</button>
+      <button type="button" class="btn goldbtn" id="t-next">Next &rarr;</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast" hidden></div>
 
 <!-- ============ PRACTICE ============ -->
 <style>
 .pbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.pbar h2{font-size:24px;margin-right:auto}
-.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.pbar h2{font-size:26px;margin-right:auto}
+.seg{display:inline-flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden}
 .seg button{background:none;border:0;padding:7px 15px;font-size:15px}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.sheet{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 16px;min-width:0;
+.seg button[aria-pressed="true"]{background:var(--accent);color:#2a1d55}
+.sheet{background-color:var(--paper);border:2px solid var(--line);border-radius:22px;padding:18px 16px;min-width:0;box-shadow:0 14px 40px rgba(0,0,0,.4);
   background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
 .coach{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--accent);border-radius:14px;padding:12px 14px;min-height:64px;font-size:18px;margin-bottom:10px}
 .coach.bad{border-left-color:var(--bad);background:var(--badbg)}
@@ -151,7 +297,7 @@ a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .under{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:15px;color:var(--soft)}
 .under .seg{border-color:var(--soft)}
 .under .seg button{padding:5px 12px;font-size:14px}
-.under .seg button[aria-pressed="true"]{background:var(--soft)}
+.under .seg button[aria-pressed="true"]{background:var(--soft);color:#fff}
 .tip{font-size:15px;color:var(--soft);margin:10px 0 0}
 .stage.long{--cell:clamp(44px,7.5vw,76px)}
 .cell.ans.nol{border-top:2px dashed var(--line);border-radius:10px}
@@ -167,7 +313,7 @@ a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
       <button type="button" id="m-solo" aria-pressed="false">Solo</button>
     </div>
   </div>
-  <div class="sheet">
+  <div class="sheet parch">
     <div class="coach" id="coach" role="status" aria-live="polite"></div>
     <div class="sumwrap"><div class="stage" id="stage"><div class="sum" id="sum"></div><canvas id="ink" aria-label="Writing area"></canvas></div><div class="why" id="why" hidden></div></div>
     <div class="acts">
@@ -206,6 +352,12 @@ a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .slips span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
 .danger{background:none;border:2px solid var(--bad);color:var(--bad);border-radius:999px;padding:8px 16px;font-size:15px}
 .note{color:var(--soft);font-size:15px;max-width:65ch}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.top p{margin:4px 0 0;color:var(--soft)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0 14px}
+.names label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}
+.names input{height:44px;border-radius:12px;border:2px solid var(--line);background:#120b30;color:var(--ink);font:500 17px var(--body);padding:0 12px}
 </style>
 <section class="view" id="v-grown" hidden>
   <div class="top">
@@ -216,6 +368,17 @@ a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
     <a class="linkbtn" href="#home">&larr; Toolkit</a>
   </div>
   <div class="rep" id="rep"></div>
+  <div class="rep"><div class="box" style="grid-column:1/-1">
+    <h3>Rewards</h3>
+    <div class="nums" id="rw-nums"></div>
+    <p class="note" style="margin:0">Change her wizard name and the names of the ranks on the tower here. They are saved on this device only and never appear in the website's code, so you can use any names you like.</p>
+    <div class="names">
+      <label>Her wizard name<input id="rw-name" maxlength="24" autocomplete="off"></label>
+    </div>
+    <div class="names" id="rw-ranks"></div>
+    <button type="button" class="btn goldbtn" id="rw-save">Save names</button>
+    <button type="button" class="btn ghost" id="rw-default">Use the original rank names</button>
+  </div></div>
   <p class="note">Handwriting is read on the iPad itself, nothing is sent anywhere. The small grey number in the corner of a box shows what the app read. Once it has seen a Pencil, it ignores fingers and palms on the paper. Progress is saved in this browser on this device only.</p>
   <button type="button" class="danger" id="reset">Reset all progress</button>
 </section>
@@ -239,10 +402,11 @@ var SLIPS={forgotCarry:"Forgetting to add the carry",swapped:"Mixing up which di
   missedCross:"Not crossing out the digit she took from",newDigit:"Wrong or missing digit after crossing out",tenMark:"Wrong or missing small 1 for the exchanged ten",
   placeholder:"Forgetting the 0 at the start of the second row",oldCarry:"Using the first row's carries in the second row"};
 
-function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank(),long:blank()}};}
+function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank(),long:blank()},rewards:blankR()};}
 function blank(){return{level:1,run:0,messy:0,done:0,clean:0,slips:{}};}
 var S=fresh();
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tools){S=o;KEYS.forEach(function(t){if(!S.tools[t])S.tools[t]=blank();});}}}catch(e){}
+S.rewards=Object.assign(blankR(),S.rewards||{});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 var $=function(id){return document.getElementById(id);};
@@ -478,7 +642,7 @@ function diagnose(k,v){
 function noteSlip(s,by){var t=S.tools[tool];t.slips[s]=Math.max(0,(t.slips[s]||0)+by);if(!t.slips[s])delete t.slips[s];save();}
 
 /* ---------- coach prompts ---------- */
-function say(msg,cls){var c=$("coach");c.textContent=msg;c.className="coach"+(cls?" "+cls:"");}
+function say(msg,cls){if(teachTry&&!cls)msg="Your turn: "+msg;var c=$("coach");c.textContent=msg;c.className="coach"+(cls?" "+cls:"");}
 function prompt(){
   if(S.mode==="solo"){say("Work it through on your own, right to left. Press Check when you are done.");return;}
   var k=sel;if(!k)return;
@@ -580,7 +744,7 @@ function render(){
   $("why").hidden=!(demo&&demoCol>=0);
   $("rub").setAttribute("aria-pressed",rubbing);
 }
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function css(v){return getComputedStyle($("stage")).getPropertyValue(v).trim();}
 function path(pts){
   ctx.beginPath();
   if(pts.length===1){ctx.arc(pts[0][0],pts[0][1],ctx.lineWidth/2,0,6.3);ctx.fillStyle=ctx.strokeStyle;ctx.fill();return;}
@@ -603,7 +767,7 @@ function draw(){
 function renderChrome(){
   var t=S.tools[tool];
   $("p-title").textContent=TOOLS[tool].title;
-  $("p-pips").innerHTML=pips(t.level)+"<span>"+TOOLS[tool].levels[t.level-1]+"</span>";
+  $("p-pips").innerHTML=teachTry?"<span>Lesson practice: "+(3-teachTry.left)+" of 2</span>":pips(t.level)+"<span>"+TOOLS[tool].levels[t.level-1]+"</span>";
   $("m-coach").setAttribute("aria-pressed",S.mode==="coach");
   $("m-solo").setAttribute("aria-pressed",S.mode==="solo");
   $("c-above").setAttribute("aria-pressed",S.carryPos==="above");
@@ -719,8 +883,9 @@ function recognise(k){
 
 /* ---------- marking ---------- */
 function newQ(){
-  P=gen(tool,S.tools[tool].level);vals={};status={};ink={};wasRead={};readAt={};lastJ=null;pending=null;clearTimeout(timer);cur=null;rubbing=false;
+  P=gen(tool,teachTry?1:S.tools[tool].level);vals={};status={};ink={};wasRead={};readAt={};lastJ=null;pending=null;clearTimeout(timer);cur=null;rubbing=false;
   mistakes=0;done=false;demo=null;demoCol=-1;demoHL={};
+  $("next").textContent="Next question →";
   sel=S.mode==="coach"?P.steps[0]:null;renderChrome();prompt();render();
 }
 function advance(){sel=null;if(S.mode!=="coach")return;for(var i=0;i<P.steps.length;i++){if(status[P.steps[i]]!=="ok"){sel=P.steps[i];break;}}}
@@ -759,15 +924,20 @@ function check(){
 }
 function finish(){
   done=true;sel=null;lastJ=null;
-  var t=S.tools[tool],msg;
+  var t=S.tools[tool],msg,kind=P.helped?"helped":mistakes===0?"clean":"slips";
   t.done++;
-  if(P.helped){t.run=0;msg="You finished it, with some help from Show.";}
-  else if(mistakes===0){t.clean++;t.run++;t.messy=0;msg="Spot on, first time.";}
+  if(kind==="helped"){t.run=0;msg="You finished it, with some help from Show.";}
+  else if(kind==="clean"){t.clean++;t.run++;t.messy=0;msg="Spot on, first time.";}
   else{t.run=0;t.messy++;msg="You got there. "+mistakes+(mistakes===1?" slip":" slips")+" fixed along the way.";}
-  if(t.run>=3&&t.level<3){t.level++;t.run=0;msg+=" Level up: "+TOOLS[tool].levels[t.level-1]+" sums next.";}
-  else if(t.messy>=3&&t.level>1){t.level--;t.messy=0;msg+=" Let's steady things with a few smaller sums.";}
-  save();say(msg,"good");
+  if(!teachTry){
+    if(t.run>=3&&t.level<3){t.level++;t.run=0;msg+=" Level up: "+TOOLS[tool].levels[t.level-1]+" sums next.";}
+    else if(t.messy>=3&&t.level>1){t.level--;t.messy=0;msg+=" Let's steady things with a few smaller sums.";}
+  }
+  var res=award(kind);
+  if(teachTry){teachTry.left--;if(teachTry.left<=0)$("next").textContent="Finish the lesson ✨";}
+  save();say(msg+" +"+res.pts+" points!","good");
   $("run").textContent=t.run?t.run+" in a row with no slips":"";
+  celebrate(res);
 }
 
 /* ---------- show answer: a worked example, one step per press ---------- */
@@ -931,8 +1101,216 @@ $("show").addEventListener("click",function(){
 $("step").addEventListener("click",function(){if(!demo||done)return;demo.i++;applyDemo();});
 [1,2,3].forEach(function(s){$("show"+s).addEventListener("click",function(){showSection(s);});});
 
+/* ---------- rewards: points, the tower of ranks, badges, daily streak ---------- */
+var RANKS=["Unsparked","First-Year","Wand Bearer","Potion Brewer","Charm Caster","Spell Prefect","Head Witch","Arch-Mage of Numbers"];
+var THRESH=[0,50,150,300,500,800,1200,1800];
+var RCOL=["#6c6f86","#4d6fe0","#2f9e78","#1f8fa8","#8a4fe0","#c8418c","#d8762a","#c9971a"];
+var BADGES=[
+  {id:"first",n:"First Spell",d:"Finish your first question",g:"★",c:"#4d6fe0",t:function(R){return R.done>=1;}},
+  {id:"add",n:"Carry Charm",d:"Column addition with no slips",g:"+",c:"#3f6fd8",t:function(){return S.tools.add.clean>=1;}},
+  {id:"sub",n:"Exchange Enchantment",d:"Column subtraction with no slips",g:"−",c:"#c0418a",t:function(){return S.tools.sub.clean>=1;}},
+  {id:"mul",n:"Multiplying Mixture",d:"Short multiplication with no slips",g:"×",c:"#1f9a7a",t:function(){return S.tools.mul.clean>=1;}},
+  {id:"long",n:"Long-Row Ritual",d:"Long multiplication with no slips",g:"××",c:"#b9741c",t:function(){return S.tools.long.clean>=1;}},
+  {id:"hat",n:"Hat-trick",d:"3 in a row with no slips",g:"3",c:"#8a4fe0",t:function(R){return R.bestRun>=3;}},
+  {id:"ten",n:"Unbreakable",d:"10 in a row with no slips",g:"10",c:"#c8418c",t:function(R){return R.bestRun>=10;}},
+  {id:"top",n:"Top of the Tower",d:"Reach level 3 in any spellbook",g:"▲",c:"#d8762a",t:function(){return KEYS.some(function(k){return S.tools[k].level>=3;});}},
+  {id:"d3",n:"Three-Day Spark",d:"Practise 3 days in a row",g:"✦",c:"#1f8fa8",t:function(R){return R.bestStreak>=3;}},
+  {id:"d7",n:"Week of Wonders",d:"Practise 7 days in a row",g:"7",c:"#2f9e78",t:function(R){return R.bestStreak>=7;}},
+  {id:"q25",n:"Spellbook Scholar",d:"Finish 25 questions",g:"25",c:"#4d6fe0",t:function(R){return R.done>=25;}},
+  {id:"q100",n:"Hundred Spells",d:"Finish 100 questions",g:"100",c:"#c9971a",t:function(R){return R.done>=100;}},
+  {id:"learn",n:"Studious Spark",d:"Finish a Teach me lesson",g:"✎",c:"#8a4fe0",t:function(R){return Object.keys(R.lessons).length>=1;}},
+  {id:"learn4",n:"Master of Methods",d:"Finish all four Teach me lessons",g:"✓",c:"#c9971a",t:function(R){return Object.keys(R.lessons).length>=4;}}
+];
+function blankR(){return{points:0,done:0,run:0,bestRun:0,day:"",streak:0,bestStreak:0,badges:{},lessons:{},name:"",nameAsked:false,ranks:null};}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function dstr(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function rankOf(p){var i=0;while(i<THRESH.length-1&&p>=THRESH[i+1])i++;return i;}
+function rankName(i){var R=S.rewards;return(R.ranks&&R.ranks[i])||RANKS[i];}
+function liveStreak(){var R=S.rewards,y=new Date();y.setDate(y.getDate()-1);return R.day===dstr(new Date())||R.day===dstr(y)?R.streak:0;}
+function starPts(cx,cy,ro,ri){var p=[];for(var i=0;i<10;i++){var r=i%2?ri:ro,a=Math.PI/5*i-Math.PI/2;p.push((cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1));}return p.join(" ");}
+function crest(i,sz){
+  return'<svg width="'+sz+'" height="'+Math.round(sz*1.15)+'" viewBox="0 0 100 115" aria-hidden="true"><path d="M50 4 L92 18 V58 C92 86 72 104 50 111 C28 104 8 86 8 58 V18Z" fill="'+RCOL[i]+'" stroke="#f5c242" stroke-width="5"/>'
+    +'<path d="M50 12 L84 23 V58 C84 81 68 96 50 102Z" fill="#ffffff1c"/><polygon points="'+starPts(50,50,24,10)+'" fill="#ffe7a1"/>'
+    +'<text x="50" y="95" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="17" fill="#fff">'+(i+1)+"</text></svg>";
+}
+function medal(b,sz){
+  var fs=b.g.length>2?15:b.g.length>1?18:24;
+  return'<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 40 L12 62 L24 56 L30 64 L34 44Z" fill="#c0418a"/><path d="M44 40 L52 62 L40 56 L34 64 L30 44Z" fill="#6a3fd1"/>'
+    +'<circle cx="32" cy="27" r="24" fill="#f5c242"/><circle cx="32" cy="27" r="18" fill="'+b.c+'"/>'
+    +'<text x="32" y="'+(27+fs*.36)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="'+fs+'" fill="#fff">'+b.g+"</text></svg>";
+}
+function checkBadges(){
+  var R=S.rewards,got=[];
+  BADGES.forEach(function(b){if(!R.badges[b.id]&&b.t(R)){R.badges[b.id]=dstr(new Date());got.push(b);}});
+  return got;
+}
+/* points for a finished question: most for no slips, fewer with slips, a little with help from Show */
+function award(kind){
+  var R=S.rewards,t=S.tools[tool],before=rankOf(R.points),notes=[];
+  var pts=kind==="clean"?10:kind==="slips"?5:2;
+  if(kind!=="helped")pts+=(t.level-1)*2+(tool==="long"?4:0);
+  notes.push(kind==="clean"?"No slips":kind==="slips"?"Finished":"Finished with help");
+  R.done++;
+  if(kind==="clean"){R.run++;R.bestRun=Math.max(R.bestRun,R.run);if(R.run%3===0){pts+=5;notes.push("Hat-trick bonus +5");}}
+  else R.run=0;
+  var today=dstr(new Date());
+  if(R.day!==today){
+    var y=new Date();y.setDate(y.getDate()-1);
+    R.streak=R.day===dstr(y)?R.streak+1:1;R.day=today;R.bestStreak=Math.max(R.bestStreak,R.streak);
+    pts+=5;notes.push("First spell today +5");
+  }
+  R.points+=pts;
+  var got=checkBadges();save();
+  return{pts:pts,notes:notes,badges:got,rankUp:rankOf(R.points)>before};
+}
+
+/* ---------- pop-ups and toasts ---------- */
+var toastT=null;
+function toast(h){
+  var t=$("toast");t.innerHTML=h;t.hidden=false;t.style.animation="none";void t.offsetHeight;t.style.animation="";
+  clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},3400);
+}
+function modal(h,party){
+  var b="";
+  if(party){b='<div class="burst">';for(var i=0;i<28;i++){var a=Math.random()*6.28,r=90+Math.random()*120;b+='<b style="--x:'+Math.round(Math.cos(a)*r)+'px;--y:'+Math.round(Math.sin(a)*r)+'px;animation-delay:'+(Math.random()*.25).toFixed(2)+'s;background:'+["#f5c242","#ffe7a1","#ff8fc7","#8fd8ff"][i%4]+'"></b>';}b+="</div>";}
+  $("mbox").innerHTML=b+h;$("modal").hidden=false;
+  var f=$("mbox").querySelector("input")||$("mbox").querySelector("button");if(f)f.focus();
+}
+function closeModal(){$("modal").hidden=true;$("mbox").innerHTML="";}
+$("modal").addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-close]"))closeModal();});
+function badgeList(got){
+  return got.map(function(b){return'<div style="display:flex;align-items:center;gap:12px;text-align:left;margin:8px 0">'+medal(b,56)+'<div><b style="font-family:var(--display);font-size:19px">'+b.n+'</b><br><span style="color:var(--soft);font-size:14px">'+b.d+"</span></div></div>";}).join("");
+}
+function celebrate(res){
+  toast("+"+res.pts+" points ✨<small>"+res.notes.join(" · ")+"</small>");
+  if(!res.rankUp&&!res.badges.length)return;
+  var h="";
+  if(res.rankUp){var i=rankOf(S.rewards.points);h+=crest(i,96)+'<h2 class="gold">'+esc(rankName(i))+"</h2><p>You climbed the tower! Your new rank: "+esc(rankName(i))+".</p>";}
+  else h+='<h2 class="gold">New badge!</h2>';
+  h+=badgeList(res.badges)+'<button type="button" class="btn goldbtn" data-close style="margin-top:10px">Hooray!</button>';
+  setTimeout(function(){modal(h,true);},500);
+}
+function askName(){
+  modal('<h2 class="gold">Welcome to the School of Number Magic</h2><p>Every witch needs a name. What shall we call you?</p>'
+    +'<input id="nm-in" maxlength="24" autocomplete="off" aria-label="Your wizard name"><button type="button" class="btn goldbtn" id="nm-ok">That\'s me!</button>'
+    +'<p style="margin:14px 0 0"><button type="button" class="linkbtn" id="nm-skip">Skip for now</button></p>',true);
+  function done(name){var R=S.rewards;R.name=name.trim().slice(0,24);R.nameAsked=true;save();closeModal();renderHome();}
+  $("nm-ok").addEventListener("click",function(){done($("nm-in").value);});
+  $("nm-in").addEventListener("keydown",function(e){if(e.key==="Enter")done($("nm-in").value);});
+  $("nm-skip").addEventListener("click",function(){done("");});
+}
+
+/* ---------- teach me: a worked lesson for each tool, then two hinted questions ---------- */
+/* a little written sum for the lessons. Each row is a list of cells; a cell may start with
+   * (highlight), ! (just written, green), / (crossed out) or # (column label); "1^2" puts a small 1 before the 2 */
+function Rw(c,f){f=f||{};return{c:c,sm:!!f.sm,ln:!!f.ln};}
+function ms(rows){
+  var w=0;rows.forEach(function(r){w=Math.max(w,r.c.length);});
+  var h='<div class="ms" style="grid-template-columns:repeat('+w+',52px)">';
+  rows.forEach(function(r){
+    var base=(r.sm?" sm":"")+(r.ln?" ln":"");
+    for(var i=r.c.length;i<w;i++)h+='<span class="'+base+'"></span>';
+    r.c.forEach(function(t){
+      var cls=base,small="";
+      while(t&&"*!/#".indexOf(t.charAt(0))>=0){cls+={"*":" hl","!":" new","/":" st","#":" lab"}[t.charAt(0)];t=t.slice(1);}
+      if(t.indexOf("^")>0){small='<i class="t1">'+t.split("^")[0]+"</i>";t=t.split("^")[1];}
+      h+='<span class="'+cls+'">'+t+small+"</span>";
+    });
+  });
+  return h+"</div>";
+}
+function blocks(t,o,f){
+  f=f||{};
+  var W=t*18+(t&&o?12:0)+Math.ceil(o/5)*16+4,H=134,s='<svg width="'+Math.round(W*1.7)+'" height="'+Math.round(H*1.7)+'" viewBox="0 0 '+W+" "+H+'" aria-hidden="true">',i,j;
+  for(i=0;i<t;i++){var take=f.take&&i===t-1;for(j=0;j<10;j++)s+='<rect x="'+(2+i*18)+'" y="'+(2+j*13)+'" width="14" height="12" rx="2" fill="'+(take?"#f5c242":"#5b7cff")+'"/>';}
+  var x0=2+t*18+(t&&o?12:0);
+  for(i=0;i<o;i++){var c=Math.floor(i/5),r=i%5;s+='<rect x="'+(x0+c*16)+'" y="'+(H-14-r*13)+'" width="12" height="12" rx="2" fill="'+(f.ring&&i<10?"#f5c242":"#f08a3c")+'"/>';}
+  if(f.ring&&o>=10)s+='<rect x="'+(x0-3)+'" y="'+(H-14-4*13-3)+'" width="34" height="70" rx="6" fill="none" stroke="#b37a08" stroke-width="2.5" stroke-dasharray="5 4"/>';
+  return s+"</svg>";
+}
+function fig(svg,cap){return'<div class="picnote">'+svg+"<small>"+cap+"</small></div>";}
+function note(big,small){return'<div class="picnote">'+big+(small?"<small>"+small+"</small>":"")+"</div>";}
+var TO=Rw(["","#tens","#ones"]);
+var LESSONS={
+add:{title:"Column addition",steps:[
+  {h:"Adding in columns",t:"Column addition lets you add big numbers one small step at a time. Let's add 47 and 38 together.",p:ms([Rw(["","4","7"]),Rw(["+","3","8"])])},
+  {h:"What the digits mean",t:"47 is 4 tens and 7 ones. 38 is 3 tens and 8 ones. Each blue stick is a ten. Each orange cube is a one.",p:fig(blocks(4,7),"47 = 4 tens and 7 ones")+fig(blocks(3,8),"38 = 3 tens and 8 ones")},
+  {h:"Line them up",t:"Write one number under the other: ones under ones, tens under tens. Draw the line. The answer goes underneath it.",p:ms([TO,Rw(["","4","7"]),Rw(["+","3","8"]),Rw(["","",""],{ln:1})])},
+  {h:"Ones first",t:"Always start with the ones, on the right. 7 + 8 = 15.",p:ms([Rw(["","4","*7"]),Rw(["+","3","*8"]),Rw(["","",""],{ln:1})])+fig(blocks(0,15),"7 + 8 = 15 ones")},
+  {h:"Ten ones make a ten",t:"15 ones is too many for one box. Ten of the cubes swap for one ten stick. So 15 is 1 ten and 5 ones.",p:fig(blocks(0,15,{ring:1}),"these 10 ones…")+note("→")+fig(blocks(1,5),"…make 1 ten. 15 = 1 ten and 5 ones")},
+  {h:"Write the 5, carry the 1",t:"Write the 5 in the ones box. The 1 ten moves to the tens column, so write a small 1 above the tens. That's called carrying.",p:ms([Rw(["","!1",""],{sm:1}),Rw(["","4","7"]),Rw(["+","3","8"]),Rw(["","","!5"],{ln:1})])},
+  {h:"Now the tens",t:"4 + 3 = 7, and the carried 1 makes 8. Write the 8 in the tens box.",p:ms([Rw(["","*1",""],{sm:1}),Rw(["","*4","7"]),Rw(["+","*3","8"]),Rw(["","!8","5"],{ln:1})])},
+  {h:"Check your answer",t:"Does 85 make sense? 47 is about 50 and 38 is about 40. 50 + 40 = 90, and 85 is close. Spell complete!",p:ms([Rw(["","1",""],{sm:1}),Rw(["","4","7"]),Rw(["+","3","8"]),Rw(["","8","5"],{ln:1})])+note("47 + 38 = 85","about 50 + 40 = 90 ✓")}
+]},
+sub:{title:"Column subtraction",steps:[
+  {h:"Taking away in columns",t:"Column subtraction takes one number away from another, one column at a time. Let's work out 52 − 37. The bigger number always goes on top.",p:ms([TO,Rw(["","5","2"]),Rw(["−","3","7"]),Rw(["","",""],{ln:1})])},
+  {h:"What the digits mean",t:"52 is 5 tens and 2 ones. We need to take away 37, which is 3 tens and 7 ones.",p:fig(blocks(5,2),"52 = 5 tens and 2 ones")},
+  {h:"Ones first",t:"Start with the ones: 2 − 7. You can't take 7 away from 2, because 2 is smaller. You need more ones.",p:ms([Rw(["","5","*2"]),Rw(["−","3","*7"]),Rw(["","",""],{ln:1})])+fig(blocks(0,2),"only 2 ones")},
+  {h:"Exchange a ten",t:"Take one ten from the tens column. Cross out the 5 and write 4 above it, because only 4 tens are left.",p:fig(blocks(5,2,{take:1}),"take one ten")+ms([Rw(["","!4",""],{sm:1}),Rw(["","/5","2"]),Rw(["−","3","7"]),Rw(["","",""],{ln:1})])},
+  {h:"A ten is ten ones",t:"The ten you took breaks into 10 ones. Write a small 1 in front of the 2 to show it is 12 now.",p:fig(blocks(4,12),"4 tens and 12 ones. Still 52!")+ms([Rw(["","4",""],{sm:1}),Rw(["","/5","1^2"]),Rw(["−","3","7"]),Rw(["","",""],{ln:1})])},
+  {h:"Take away the ones",t:"12 − 7 = 5. Write the 5 in the ones box.",p:ms([Rw(["","4",""],{sm:1}),Rw(["","/5","*1^2"]),Rw(["−","3","*7"]),Rw(["","","!5"],{ln:1})])},
+  {h:"Now the tens",t:"The tens column has 4 now, not 5. 4 − 3 = 1. Write the 1.",p:ms([Rw(["","*4",""],{sm:1}),Rw(["","/5","1^2"]),Rw(["−","*3","7"]),Rw(["","!1","5"],{ln:1})])},
+  {h:"Check your answer",t:"Add your answer to the number you took away: 15 + 37 = 52. That's the number we started with, so it's right!",p:ms([Rw(["","4",""],{sm:1}),Rw(["","/5","1^2"]),Rw(["−","3","7"]),Rw(["","1","5"],{ln:1})])+note("52 − 37 = 15","15 + 37 = 52 ✓")}
+]},
+mul:{title:"Short multiplication",steps:[
+  {h:"Multiplying by one digit",t:"Short multiplication multiplies a big number by a single digit, using your times tables. Let's work out 46 × 7.",p:ms([Rw(["","","4","6"]),Rw(["×","","","7"])])},
+  {h:"What it means",t:"46 × 7 means 7 lots of 46. You multiply the 6 ones by 7, then the 4 tens by 7, and put them together.",p:fig(blocks(4,6),"46")+note("× 7","7 lots of it")},
+  {h:"Ones first",t:"Start with the ones: 6 × 7 = 42.",p:ms([Rw(["","","4","*6"]),Rw(["×","","","*7"]),Rw(["","","",""],{ln:1})])},
+  {h:"Write the 2, carry the 4",t:"42 is 4 tens and 2 ones. Write the 2 in the ones box and carry the 4 into the tens column, as a small 4.",p:fig(blocks(4,2),"42 = 4 tens and 2 ones")+ms([Rw(["","","!4",""],{sm:1}),Rw(["","","4","6"]),Rw(["×","","","7"]),Rw(["","","","!2"],{ln:1})])},
+  {h:"Multiply, then add the carry",t:"Now the tens: 4 × 7 = 28. Then add the carried 4: 28 + 4 = 32. Always multiply first, then add the carry.",p:ms([Rw(["","","*4",""],{sm:1}),Rw(["","","*4","6"]),Rw(["×","","","*7"]),Rw(["","","","2"],{ln:1})])+note("4 × 7 = 28","28 + 4 = 32")},
+  {h:"Write the 32",t:"Write the 2 in the tens box. There are no more digits to multiply, so the 3 goes at the front. The answer is 322.",p:ms([Rw(["","","4",""],{sm:1}),Rw(["","","4","6"]),Rw(["×","","","7"]),Rw(["","!3","!2","2"],{ln:1})])},
+  {h:"Check your answer",t:"46 is about 50, and 50 × 7 = 350. 322 is close, so it makes sense.",p:ms([Rw(["","","4",""],{sm:1}),Rw(["","","4","6"]),Rw(["×","","","7"]),Rw(["","3","2","2"],{ln:1})])+note("46 × 7 = 322","about 50 × 7 = 350 ✓")}
+]},
+long:{title:"Long multiplication",steps:[
+  {h:"Multiplying by two digits",t:"Long multiplication is for sums like 34 × 26. You make two rows with short multiplication, then add the rows together.",p:ms([Rw(["","","3","4"]),Rw(["×","","2","6"])])},
+  {h:"Split the 26",t:"26 is 2 tens and 6 ones. So 34 × 26 is the same as 34 × 6 added to 34 × 20.",p:note("34 × 26","= 34 × 6 + 34 × 20")},
+  {h:"First row: × 6",t:"Multiply 34 by the 6. 4 × 6 = 24: write the 4 and carry the 2. 3 × 6 = 18, and the carried 2 makes 20. The first row is 204.",p:ms([Rw(["","","!2",""],{sm:1}),Rw(["","","3","4"]),Rw(["×","","2","*6"]),Rw(["","!2","!0","!4"],{ln:1})])},
+  {h:"The place holder 0",t:"Now the 2 in 26. It is really 2 tens, which is 20. Multiplying by 20 moves every digit one place to the left, so first write a 0 in the ones place to hold it.",p:ms([Rw(["","","3","4"]),Rw(["×","","*2","6"]),Rw(["","2","0","4"],{ln:1}),Rw(["+","","","*!0"])])},
+  {h:"Second row: × 2",t:"Next to the 0, multiply 34 by 2. 4 × 2 = 8 and 3 × 2 = 6. The second row is 680.",p:ms([Rw(["","","3","4"]),Rw(["×","","*2","6"]),Rw(["","2","0","4"],{ln:1}),Rw(["+","!6","!8","0"])])},
+  {h:"Add the rows",t:"Now use column addition: 204 + 680. 4 + 0 = 4, 0 + 8 = 8 and 2 + 6 = 8. The answer is 884.",p:ms([Rw(["","","3","4"]),Rw(["×","","2","6"]),Rw(["","*2","*0","*4"],{ln:1}),Rw(["+","*6","*8","*0"]),Rw(["","!8","!8","!4"],{ln:1})])},
+  {h:"Check your answer",t:"34 is about 30 and 26 is about 30. 30 × 30 = 900, and 884 is close.",p:ms([Rw(["","","3","4"]),Rw(["×","","2","6"]),Rw(["","2","0","4"],{ln:1}),Rw(["+","6","8","0"]),Rw(["","8","8","4"],{ln:1})])+note("34 × 26 = 884","about 30 × 30 = 900 ✓")}
+]}};
+var tTool=null,tStep=0,teachTry=null;
+function renderTeach(){
+  var L=LESSONS[tTool],st=L.steps[tStep],last=tStep===L.steps.length-1,d="";
+  $("t-title").textContent="Teach me: "+L.title;
+  for(var i=0;i<L.steps.length;i++)d+='<i class="'+(i<=tStep?"on":"")+'"></i>';
+  $("t-dots").innerHTML=d;$("t-h").textContent=st.h;$("t-t").textContent=st.t;
+  var p=$("t-pic");p.innerHTML=st.p;p.style.animation="none";void p.offsetHeight;p.style.animation="";
+  $("t-back").style.visibility=tStep?"visible":"hidden";
+  $("t-next").textContent=last?"Your turn ✨":"Next →";
+}
+$("t-back").addEventListener("click",function(){if(tStep>0){tStep--;renderTeach();}});
+$("t-next").addEventListener("click",function(){
+  if(tStep<LESSONS[tTool].steps.length-1){tStep++;renderTeach();return;}
+  teachTry={tool:tTool,left:2,prevMode:S.mode};S.mode="coach";P=null;location.hash="#"+tTool;
+});
+function endTry(){if(!teachTry)return;S.mode=teachTry.prevMode;teachTry=null;save();}
+function endLesson(){
+  var R=S.rewards,t=teachTry.tool,first=!R.lessons[t],before=rankOf(R.points);
+  R.lessons[t]=dstr(new Date());R.points+=first?20:5;
+  var got=checkBadges();endTry();location.hash="#home";
+  var h='<h2 class="gold">Lesson complete!</h2><p>You learnt '+LESSONS[t].title.toLowerCase()+". +"+(first?20:5)+" points</p>";
+  if(rankOf(R.points)>before){var i=rankOf(R.points);h=crest(i,90)+'<h2 class="gold">'+esc(rankName(i))+"</h2><p>Lesson complete, and you climbed the tower!</p>";}
+  modal(h+badgeList(got)+'<button type="button" class="btn goldbtn" data-close style="margin-top:10px">Hooray!</button>',true);
+}
+function onNext(){if(teachTry&&teachTry.left<=0){endLesson();return;}newQ();}
+
 /* ---------- home and grown-ups ---------- */
 function renderHome(){
+  var R=S.rewards,i=rankOf(R.points),nx=i<THRESH.length-1;
+  $("h-name").textContent=R.name||"young witch";
+  $("h-crest").innerHTML=crest(i,74);
+  $("h-rank").textContent=rankName(i);
+  $("h-pts").textContent=R.points+(R.points===1?" point":" points");
+  $("h-bar").style.width=(nx?Math.round(100*(R.points-THRESH[i])/(THRESH[i+1]-THRESH[i])):100)+"%";
+  $("h-next").textContent=nx?(THRESH[i+1]-R.points)+" points to "+rankName(i+1):"You reached the top of the tower!";
+  $("c-streak").textContent=liveStreak();$("c-done").textContent=R.done;$("c-badges").textContent=Object.keys(R.badges).length+" / "+BADGES.length;
+  var l="";
+  for(var j=0;j<RANKS.length;j++)l+='<li class="'+(j<i?"got":j===i?"now":"locked")+'">'+crest(j,30)+'<span class="lv">'+esc(rankName(j))+"</span><small>"+THRESH[j]+" pts</small></li>";
+  $("ladder").innerHTML=l;
+  $("badges").innerHTML=BADGES.map(function(b){return'<div class="badge'+(R.badges[b.id]?"":" off")+'" title="'+b.d+'">'+medal(b,58)+"<b>"+b.n+"</b><span>"+b.d+"</span></div>";}).join("");
+  if(!R.nameAsked&&$("modal").hidden)askName();
   KEYS.forEach(function(k){
     var t=S.tools[k];
     $("pips-"+k).innerHTML=pips(t.level)+"<span>Level "+t.level+": "+TOOLS[k].levels[t.level-1]+"</span>";
@@ -950,17 +1328,32 @@ function renderGrown(){
     h+="</div>";
   });
   $("rep").innerHTML=h;
+  var R=S.rewards,i=rankOf(R.points);
+  $("rw-nums").innerHTML='<div><b>'+R.points+'</b>points</div><div><b>'+esc(rankName(i))+'</b>rank '+(i+1)+' of 8</div><div><b>'+liveStreak()+'</b>day streak (best '+R.bestStreak+')</div><div><b>'+Object.keys(R.badges).length+'</b>badges</div><div><b>'+Object.keys(R.lessons).length+'</b>lessons done</div>';
+  $("rw-name").value=R.name;
+  var n="";
+  for(var j=0;j<RANKS.length;j++)n+='<label>Rank '+(j+1)+' (from '+THRESH[j]+' points)<input data-rank="'+j+'" maxlength="30" autocomplete="off" placeholder="'+RANKS[j]+'" value="'+esc((R.ranks&&R.ranks[j])||"")+'"></label>';
+  $("rw-ranks").innerHTML=n;
   var r=$("reset");r.textContent="Reset all progress";r.dataset.armed="";
 }
+$("rw-save").addEventListener("click",function(){
+  var R=S.rewards,list=[],any=false;
+  $("rw-ranks").querySelectorAll("input").forEach(function(inp){var v=inp.value.trim();list.push(v);if(v)any=true;});
+  R.ranks=any?list:null;R.name=$("rw-name").value.trim().slice(0,24);R.nameAsked=true;save();renderGrown();toast("Names saved ✨");
+});
+$("rw-default").addEventListener("click",function(){S.rewards.ranks=null;save();renderGrown();toast("Original rank names back");});
 
 /* ---------- routing and events ---------- */
 function route(){
   var hsh=(location.hash||"#home").slice(1);
-  var practice=!!TOOLS[hsh];
-  $("v-home").hidden=practice||hsh==="grown-ups";
+  var practice=!!TOOLS[hsh],teach=hsh.indexOf("teach-")===0&&!!LESSONS[hsh.slice(6)];
+  if(teachTry&&hsh!==teachTry.tool)endTry();
+  $("v-home").hidden=practice||teach||hsh==="grown-ups";
   $("v-practice").hidden=!practice;
+  $("v-teach").hidden=!teach;
   $("v-grown").hidden=hsh!=="grown-ups";
   if(practice){if(tool!==hsh||!P||done){tool=hsh;newQ();}else render();}
+  else if(teach){tTool=hsh.slice(6);tStep=0;renderTeach();}
   else if(hsh==="grown-ups")renderGrown();
   else renderHome();
   window.scrollTo(0,0);
@@ -969,9 +1362,9 @@ document.addEventListener("keydown",function(e){            /* keyboard fallback
   if($("v-practice").hidden||!P||demo)return;
   if(e.key==="x"&&sel&&sel.charAt(0)==="x"&&!done){ink[sel]=[];judge(sel,"X");}
   else if(/^[0-9]$/.test(e.key)&&sel&&sel.charAt(0)!=="x"&&!done){ink[sel]=[];wasRead[sel]=false;judge(sel,e.key);}
-  else if(e.key==="Enter"){if(done)newQ();else if(S.mode==="solo")check();}
+  else if(e.key==="Enter"){if(done)onNext();else if(S.mode==="solo")check();}
 });
-$("next").addEventListener("click",newQ);
+$("next").addEventListener("click",onNext);
 $("check").addEventListener("click",check);
 $("rub").addEventListener("click",function(){rubbing=!rubbing;render();});
 $("notmine").addEventListener("click",function(){
@@ -988,10 +1381,11 @@ $("c-below").addEventListener("click",function(){setCarry("below");});
 $("reset").addEventListener("click",function(){
   var r=$("reset");
   if(!r.dataset.armed){r.dataset.armed="1";r.textContent="Tap again to wipe everything";return;}
-  var keep={carryPos:S.carryPos,mode:S.mode};S=fresh();S.carryPos=keep.carryPos;S.mode=keep.mode;save();P=null;renderGrown();
+  var keep={carryPos:S.carryPos,mode:S.mode,name:S.rewards.name,ranks:S.rewards.ranks};S=fresh();S.carryPos=keep.carryPos;S.mode=keep.mode;S.rewards.name=keep.name;S.rewards.ranks=keep.ranks;S.rewards.nameAsked=true;save();P=null;renderGrown();
 });
 window.addEventListener("resize",function(){if(P&&!$("v-practice").hidden)render();});
 window.addEventListener("hashchange",route);
+(function(){var sky=$("sky"),h="";for(var i=0;i<90;i++){var z=(Math.random()*2.2+.8).toFixed(1);h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*3).toFixed(2)+'s;animation-duration:'+(2+Math.random()*3).toFixed(1)+'s"></i>';}sky.innerHTML=h;})();
 route();
 })();
 </script>
