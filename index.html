@@ -80,10 +80,17 @@ a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
       <div id="stat-sub">No questions yet</div>
       <div class="go">Practise &rarr;</div>
     </a>
-    <div class="tool locked">
+    <a class="tool" href="#long">
       <h2>Long multiplication</h2>
-      <p style="margin:0">Opens after short multiplication is solid.</p>
-    </div>
+      <div class="eg">    3 4
+<u>×   2 6</u>
+  2 0 4
+<u>+ 6 8 0</u>
+  8 8 4</div>
+      <div class="pips" id="pips-long"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
+      <div id="stat-long">No questions yet</div>
+      <div class="go">Practise &rarr;</div>
+    </a>
   </div>
 </section>
 
@@ -146,6 +153,9 @@ a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .under .seg button{padding:5px 12px;font-size:14px}
 .under .seg button[aria-pressed="true"]{background:var(--soft)}
 .tip{font-size:15px;color:var(--soft);margin:10px 0 0}
+.stage.long{--cell:clamp(44px,7.5vw,76px)}
+.cell.ans.nol{border-top:2px dashed var(--line);border-radius:10px}
+.cell.lab{font-family:var(--body);font-size:13px;font-weight:600;color:var(--soft)}
 </style>
 <section class="view" id="v-practice" hidden>
   <div class="pbar">
@@ -163,6 +173,9 @@ a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
     <div class="acts">
       <button type="button" id="rub" aria-pressed="false">Rub out</button>
       <button type="button" id="show">Show answer</button>
+      <button type="button" id="show1" hidden>Show 1st row</button>
+      <button type="button" id="show2" hidden>Show 2nd row</button>
+      <button type="button" id="show3" hidden>Show adding up</button>
       <button type="button" id="step" class="act" hidden>Next step &rarr;</button>
       <button type="button" id="notmine" hidden>That's not what I wrote</button>
       <button type="button" id="check" class="act" hidden>Check</button>
@@ -289,18 +302,20 @@ var NET=(function(){
 (function(){
 "use strict";
 var KEY="mayaToolkit.v1";
-var PLACES=["ones","tens","hundreds","thousands","ten-thousands"];
-var KEYS=["add","sub","mul"];
+var PLACES=["ones","tens","hundreds","thousands","ten-thousands","hundred-thousands"];
+var KEYS=["add","sub","mul","long"];
 var TOOLS={add:{title:"Column addition",levels:["2-digit","3-digit","4-digit"]},
            sub:{title:"Column subtraction",levels:["2-digit","3-digit","4-digit"]},
-           mul:{title:"Short multiplication",levels:["2-digit × 1","3-digit × 1","4-digit × 1"]}};
+           mul:{title:"Short multiplication",levels:["2-digit × 1","3-digit × 1","4-digit × 1"]},
+           long:{title:"Long multiplication",levels:["2-digit × 2-digit","3-digit × 2-digit","4-digit × 2-digit"]}};
 var SLIPS={forgotCarry:"Forgetting to add the carry",swapped:"Mixing up which digit to write and which to carry",
   fact:"Number fact slips",order:"Adding the carry before multiplying",lastCarry:"Missing the final carry",
   ghostCarry:"Carrying when there is nothing to carry",carryValue:"Carrying the wrong number",empty:"Leaving a box empty",
   flipped:"Taking the top digit from the bottom one",forgotBorrow:"Forgetting one was taken from a column",ghostBorrow:"Crossing out or exchanging when it isn't needed",
-  missedCross:"Not crossing out the digit she took from",newDigit:"Wrong or missing digit after crossing out",tenMark:"Wrong or missing small 1 for the exchanged ten"};
+  missedCross:"Not crossing out the digit she took from",newDigit:"Wrong or missing digit after crossing out",tenMark:"Wrong or missing small 1 for the exchanged ten",
+  placeholder:"Forgetting the 0 at the start of the second row",oldCarry:"Using the first row's carries in the second row"};
 
-function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank()}};}
+function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank(),long:blank()}};}
 function blank(){return{level:1,run:0,messy:0,done:0,clean:0,slips:{}};}
 var S=fresh();
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tools){S=o;KEYS.forEach(function(t){if(!S.tools[t])S.tools[t]=blank();});}}}catch(e){}
@@ -309,7 +324,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 var $=function(id){return document.getElementById(id);};
 var tool=null,P=null,vals={},status={},sel=null,mistakes=0,done=false,shakeKey=null;
 var ink={},wasRead={},readAt={},rects={},U=80,cur=null,pending=null,timer=null,lastJ=null,rubbing=false,penSeen=false;
-var demo=null,demoCol=-1;
+var demo=null,demoCol=-1,demoHL={};
 var cv=$("ink"),ctx=cv.getContext("2d");
 
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
@@ -346,8 +361,47 @@ function genSub(level){
   }
   return p;
 }
+/* Long multiplication, traditional column layout. Grid columns 0..n+1 hold digits (ones first); column n+2 holds signs and labels.
+   p = first row (× ones digit), q = second row (× tens digit, q0 is the placeholder 0), a = answer.
+   Carries: c = first row (just above the top number), d = second row (top line), e = adding the rows (under the answer). */
+function genLong(level){
+  var n=level+1,lo=Math.pow(10,n-1),hi=Math.pow(10,n)-1,p,tries=0,i;
+  function rowCarries(b){var C=[0],T=[];for(var j=0;j<n;j++){var t=p.A[j]*b+C[j];T.push(t);C.push(Math.floor(t/10));}return{C:C,T:T};}
+  function any(C,from,to){for(var j=from;j<=to;j++)if(C[j])return true;return false;}
+  do{
+    var x=ri(lo,hi),b0=ri(2,9),b1=ri(2,9),y=b1*10+b0;
+    p={tool:"long",n:n,x:x,y:y,prod:x*y,A:digits(x,n),B:[b0,b1]};
+    var r1=rowCarries(b0),r2=rowCarries(b1);
+    p.C1=r1.C;p.T1=r1.T;p.C2=r2.C;p.T2=r2.T;
+    p.len1=String(x*b0).length;p.len2=String(x*b1*10).length;p.L=String(p.prod).length;
+    p.r1=digits(x*b0,n+2);p.r2=digits(x*b1*10,n+2);p.E=[0];p.S=[];
+    for(i=0;i<n+2;i++){var s=p.r1[i]+p.r2[i]+p.E[i];p.S.push(s);p.E.push(Math.floor(s/10));}
+    tries++;
+  }while(!(any(p.C1,1,n)&&any(p.C2,1,n)&&any(p.E,1,n+1))&&tries<500);
+  var P2=digits(p.prod,n+2),ex={};
+  for(i=0;i<n;i++)ex["p"+i]=String(p.T1[i]%10);
+  ex["p"+n]=p.C1[n]?String(p.C1[n]):"";
+  ex.q0="0";
+  for(i=0;i<n;i++)ex["q"+(i+1)]=String(p.T2[i]%10);
+  ex["q"+(n+1)]=p.C2[n]?String(p.C2[n]):"";
+  for(i=1;i<n;i++){ex["c"+i]=p.C1[i]?String(p.C1[i]):"";ex["d"+i]=p.C2[i]?String(p.C2[i]):"";}
+  for(i=0;i<n+2;i++)ex["a"+i]=i<p.L?String(P2[i]):"";
+  for(i=1;i<n+2;i++)ex["e"+i]=p.E[i]?String(p.E[i]):"";
+  p.exp=ex;
+  var st=[],or=[];
+  for(i=0;i<n;i++){st.push("p"+i);if(p.C1[i+1])st.push(i<n-1?"c"+(i+1):"p"+n);}
+  st.push("q0");
+  for(i=0;i<n;i++){st.push("q"+(i+1));if(p.C2[i+1])st.push(i<n-1?"d"+(i+1):"q"+(n+1));}
+  for(i=0;i<p.L;i++){st.push("a"+i);if(p.E[i+1]&&i+1<p.L)st.push("e"+(i+1));}
+  or.push("p0");for(i=1;i<n;i++)or.push("c"+i,"p"+i);or.push("p"+n);
+  or.push("q0","q1");for(i=1;i<n;i++)or.push("d"+i,"q"+(i+1));or.push("q"+(n+1));
+  or.push("a0");for(i=1;i<n+2;i++)or.push("e"+i,"a"+i);
+  p.steps=st;p.order=or;
+  return p;
+}
 function gen(t,level){
   if(t==="sub")return genSub(level);
+  if(t==="long")return genLong(level);
   var n=level+1,lo=Math.pow(10,n-1),hi=Math.pow(10,n)-1,p,tries=0;
   var heavy=(S.tools[t].slips.forgotCarry||0)>=3;
   var want=Math.min(n-1,(level>=3||heavy)?2:1);
@@ -411,8 +465,73 @@ function promptSub(k){
   if(P.lend[j])return cap(PLACES[j])+" next: the "+A[j]+" is "+P.E[j]+" now. "+P.E[j]+" − "+B[j]+".";
   return cap(PLACES[j])+(j===0?" first":" next")+": "+A[j]+" − "+B[j]+".";
 }
+function addText(i){
+  var parts=[];
+  if(i<P.len1)parts.push(P.r1[i]);
+  if(i<P.len2)parts.push(P.r2[i]);
+  var s=parts.join(" + ");
+  if(P.E[i])s+=(parts.length?" + ":"")+"the carried "+P.E[i];
+  return s;
+}
+function diagLong(k,v){
+  var kind=k.charAt(0),i=+k.slice(1),n=P.n,A=P.A,b0=P.B[0],b1=P.B[1],dv=v===""?null:+v;
+  function carry(prev){
+    if(P.exp[k]==="")return{slip:"ghostCarry",msg:"That made "+prev+". That is less than 10, so there is nothing to carry. Rub it out."};
+    if(dv===prev%10)return{slip:"swapped",msg:"That made "+prev+". You carry the tens digit of "+prev+", and the ones digit stays in the box."};
+    return{slip:"carryValue",msg:"That made "+prev+". Which digit of "+prev+" gets carried?"};
+  }
+  function last(){
+    if(P.exp[k]==="")return{slip:"ghostCarry",msg:"Nothing was carried out of the last digit, so this box stays empty. Rub it out."};
+    return{slip:"lastCarry",msg:"There is a carry left over. It has nowhere else to go, so write it at the front of the row."};
+  }
+  function times(a,b,c,tot){
+    if(dv===null)return{slip:"empty",msg:"This box is still empty. Work out "+a+" × "+b+(c?", then add the carried "+c:"")+"."};
+    if(c>0&&dv===(a*b)%10)return{slip:"forgotCarry",msg:a+" × "+b+" is right, but you left out the carried "+c+". Add it on."};
+    if(c>0&&dv===((a+c)*b)%10)return{slip:"order",msg:"Multiply first, then add the carry: "+a+" × "+b+", and only then + "+c+"."};
+    if(tot>=10&&dv===Math.floor(tot/10))return{slip:"swapped",msg:"That makes "+tot+". The ones digit of "+tot+" goes in this box. The other digit is the carry."};
+    return{slip:"fact",msg:"Have another go: "+a+" × "+b+(c?", then add the carried "+c:"")+"."};
+  }
+  if(kind==="p")return i===n?last():times(A[i],b0,P.C1[i],P.T1[i]);
+  if(kind==="c")return carry(P.T1[i-1]);
+  if(kind==="d")return carry(P.T2[i-1]);
+  if(kind==="e")return carry(P.S[i-1]);
+  if(kind==="q"){
+    if(i===0)return{slip:"placeholder",msg:dv===null?"This row multiplies by "+b1+" tens, which is "+b1+"0. Start it with a 0 in the ones place.":"The ones place in this row is always 0, because you are multiplying by "+b1+"0. Write a 0 here."};
+    if(i===n+1)return last();
+    var j=i-1,c1=P.C1[j],c2=P.C2[j];
+    if(dv!==null&&c1&&c1!==c2&&dv===(A[j]*b1+c1)%10)return{slip:"oldCarry",msg:"You added the "+c1+" carried in the first row. "+(c2?"This row has its own carries, in the top line of small boxes: "+A[j]+" × "+b1+" + "+c2+".":"Nothing is carried here in this row, so it is just "+A[j]+" × "+b1+".")};
+    return times(A[j],b1,c2,P.T2[j]);
+  }
+  if(P.exp[k]==="")return{slip:"ghostCarry",msg:"The answer only has "+P.L+" digits, so this box stays empty. Rub it out."};
+  var S=P.S[i],E=P.E[i];
+  if(dv===null)return{slip:"empty",msg:"This box is still empty. Add the column: "+addText(i)+"."};
+  if(E&&dv===(S-E)%10)return{slip:"forgotCarry",msg:"You left out the carried "+E+". Add the column again: "+addText(i)+"."};
+  if(S>=10&&dv===Math.floor(S/10))return{slip:"swapped",msg:"That column makes "+S+". The ones digit of "+S+" goes in this box. The other digit is the carry."};
+  return{slip:"fact",msg:"Have another go at adding the column: "+addText(i)+"."};
+}
+function promptLong(k){
+  var kind=k.charAt(0),i=+k.slice(1),n=P.n,A=P.A,b0=P.B[0],b1=P.B[1];
+  if(kind==="p"){
+    if(i===n)return "One carry is left over. It goes straight into the row, at the front.";
+    return (i===0?"First row: multiply the top number by the "+b0+". Start with the ones: ":cap(PLACES[i])+" next: ")+A[i]+" × "+b0+(P.C1[i]?", then add the carried "+P.C1[i]:"")+".";
+  }
+  if(kind==="c")return "That made more than 9. Write the carry in the ×"+b0+" line of small boxes, just above the top number.";
+  if(kind==="q"){
+    if(i===0)return "Second row: now multiply by the "+b1+" in the tens place. It is worth "+b1+"0, so first write a 0 in the ones place to hold it.";
+    if(i===n+1)return "One carry is left over. It goes straight into the row, at the front.";
+    var j=i-1;
+    return (j===0?"Now ":"Next: ")+A[j]+" × "+b1+(P.C2[j]?", then add the carried "+P.C2[j]:"")+"."+(j===0?" It goes in the tens place, next to the 0.":"");
+  }
+  if(kind==="d")return "That made more than 9. Write the carry in the ×"+b1+"0 line of small boxes, at the very top. Leave the first row's carries alone.";
+  if(kind==="e")return "That column made more than 9. Write the carry in the small box under the answer.";
+  if(lone(i))return cap(PLACES[i])+" next: there is nothing to add to the "+P.S[i]+", so it comes straight down.";
+  return (i===0?"Now add the two rows. Start with the ones: ":cap(PLACES[i])+" next: ")+addText(i)+".";
+}
+/* the front column of the adding-up when only the second row reaches it and nothing is carried in */
+function lone(i){return i>=P.len1&&!P.E[i];}
 function diagnose(k,v){
   if(P.tool==="sub")return diagSub(k,v);
+  if(P.tool==="long")return diagLong(k,v);
   var kind=k.charAt(0),i=+k.slice(1),n=P.n,d=v===""?null:+v;
   if(kind==="a"&&i===n){
     if(P.exp[k]==="")return{slip:"ghostCarry",msg:"Nothing was carried out of the last column, so this box stays empty. Rub it out."};
@@ -440,6 +559,7 @@ function prompt(){
   if(S.mode==="solo"){say("Work it through on your own, right to left. Press Check when you are done.");return;}
   var k=sel;if(!k)return;
   if(P.tool==="sub"){say(promptSub(k));return;}
+  if(P.tool==="long"){say(promptLong(k));return;}
   var kind=k.charAt(0),i=+k.slice(1);
   if(kind==="c"){say("That column made more than 9. Write the carry in the small box.");return;}
   if(i===P.n){say("One carry is left over. It goes straight into the answer.");return;}
@@ -449,10 +569,38 @@ function prompt(){
 
 /* ---------- drawing the sum and the ink ---------- */
 function hasInk(k){return ink[k]&&ink[k].length;}
-function render(){
+function inner(k){return hasInk(k)?"":(vals[k]||"");}
+function rd(k){return hasInk(k)&&wasRead[k]&&vals[k]?'<span class="rd">'+vals[k]+'</span>':"";}
+function longHTML(){
   var n=P.n,h="",col;
-  function inner(k){return hasInk(k)?"":(vals[k]||"");}
-  function rd(k){return hasInk(k)&&wasRead[k]&&vals[k]?'<span class="rd">'+vals[k]+'</span>':"";}
+  function hl(id){return demo&&demoHL[id]?" hl":"";}
+  function st(k){return(sel===k?" sel":"")+(status[k]?" "+status[k]:"")+(shakeKey===k?" shake":"");}
+  function mini(k){return'<div class="cell carry'+hl(k)+st(k)+'" data-k="'+k+'"><span class="mini">'+inner(k)+'</span>'+rd(k)+'</div>';}
+  function box(k,extra){return'<div class="cell ans'+(extra||"")+hl(k)+st(k)+'" data-k="'+k+'">'+inner(k)+rd(k)+'</div>';}
+  function carryRow(letter,label,from,to){
+    var r='<div class="cell carry lab">'+label+'</div>';
+    for(col=n+1;col>=0;col--)r+=col>=from&&col<=to?mini(letter+col):'<div class="cell carry"></div>';
+    return r;
+  }
+  h+=carryRow("d","×"+P.B[1]+"0",1,n-1);
+  h+=carryRow("c","×"+P.B[0],1,n-1);
+  h+='<div class="cell"></div>';
+  for(col=n+1;col>=0;col--)h+='<div class="cell'+hl("A"+col)+'">'+(col<n?P.A[col]:"")+'</div>';
+  h+='<div class="cell">×</div>';
+  for(col=n+1;col>=0;col--)h+='<div class="cell'+(col<2?hl("B"+col):"")+'">'+(col<2?P.B[col]:"")+'</div>';
+  h+='<div class="cell rule"></div>';
+  for(col=n+1;col>=0;col--)h+=col<=n?box("p"+col):'<div class="cell rule"></div>';
+  h+='<div class="cell">+</div>';
+  for(col=n+1;col>=0;col--)h+=box("q"+col," nol");
+  h+='<div class="cell rule"></div>';
+  for(col=n+1;col>=0;col--)h+=box("a"+col);
+  h+=carryRow("e","",1,n+1);
+  return h;
+}
+function render(){
+  var n=P.n,h="",col,ncols=n+1;
+  if(P.tool==="long"){h=longHTML();ncols=n+3;}
+  else{
   function carryRow(){
     var r="";
     for(col=n;col>=0;col--){
@@ -484,7 +632,9 @@ function render(){
     h+='<div class="'+cls+'" data-k="'+k+'">'+inner(k)+rd(k)+'</div>';
   }
   if(!sub&&S.carryPos==="below")h+=carryRow();
-  var el=$("sum");el.style.gridTemplateColumns="repeat("+(n+1)+",var(--cell))";el.innerHTML=h;
+  }
+  $("stage").classList.toggle("long",P.tool==="long");
+  var el=$("sum");el.style.gridTemplateColumns="repeat("+ncols+",var(--cell))";el.innerHTML=h;
   shakeKey=null;
   rects={};
   var sr=$("stage").getBoundingClientRect();
@@ -499,7 +649,9 @@ function render(){
   $("check").hidden=done||!!demo||S.mode!=="solo";
   $("notmine").hidden=!!demo||!(lastJ&&status[lastJ.k]==="bad");
   $("rub").hidden=done||!!demo;
-  $("show").hidden=done||!!demo;
+  var lg=P.tool==="long";
+  $("show").hidden=done||!!demo||lg;
+  [1,2,3].forEach(function(s){$("show"+s).hidden=!lg||done||!!demo||secDone(s);});
   $("step").hidden=done||!demo;
   $("why").hidden=!(demo&&demoCol>=0);
   $("rub").setAttribute("aria-pressed",rubbing);
@@ -519,7 +671,7 @@ function draw(){
   Object.keys(ink).forEach(function(k){
     var r=rects[k];if(!r)return;
     ctx.strokeStyle=cols[status[k]||""];
-    ctx.lineWidth=Math.max(2.5,U*(/[ct]/.test(k.charAt(0))?.04:.055));
+    ctx.lineWidth=Math.max(2.5,U*(/[ctde]/.test(k.charAt(0))?.04:.055));
     ink[k].forEach(function(s){path(s.map(function(p){return[r.x+p[0]*U,r.y+p[1]*U];}));});
   });
   if(cur){ctx.strokeStyle=cols[""];ctx.lineWidth=Math.max(2.5,U*.05);path(cur);}
@@ -533,7 +685,7 @@ function renderChrome(){
   $("c-above").setAttribute("aria-pressed",S.carryPos==="above");
   $("c-below").setAttribute("aria-pressed",S.carryPos==="below");
   $("run").textContent=t.run?t.run+" in a row with no slips":"";
-  $("c-label").hidden=$("c-seg").hidden=tool==="sub";
+  $("c-label").hidden=$("c-seg").hidden=tool==="sub"||tool==="long";
   setTip();
 }
 function setTip(){
@@ -644,11 +796,13 @@ function recognise(k){
 /* ---------- marking ---------- */
 function newQ(){
   P=gen(tool,S.tools[tool].level);vals={};status={};ink={};wasRead={};readAt={};lastJ=null;pending=null;clearTimeout(timer);cur=null;rubbing=false;
-  mistakes=0;done=false;demo=null;demoCol=-1;
+  mistakes=0;done=false;demo=null;demoCol=-1;demoHL={};
   sel=S.mode==="coach"?P.steps[0]:null;renderChrome();prompt();render();
 }
 function advance(){sel=null;if(S.mode!=="coach")return;for(var i=0;i<P.steps.length;i++){if(status[P.steps[i]]!=="ok"){sel=P.steps[i];break;}}}
-function complete(){return P.steps.every(function(k){return(P.tool!=="sub"&&k.charAt(0)!=="a")||status[k]==="ok";});}
+/* carries help her but are not marked as required, except the reduced digit in subtraction */
+function isCarry(k){return P.tool!=="sub"&&/[cde]/.test(k.charAt(0));}
+function complete(){return P.steps.every(function(k){return isCarry(k)||status[k]==="ok";});}
 function judge(k,d){
   if(done||status[k]==="ok")return;
   vals[k]=d;
@@ -670,20 +824,21 @@ function check(){
   var firstBad=null;
   P.order.forEach(function(k){
     var v=vals[k]||"",e=P.exp[k],ok=v===e||(e===""&&v==="0");
-    if(P.tool!=="sub"&&k.charAt(0)==="c"&&v===""){status[k]="";return;}
+    if(isCarry(k)&&v===""){status[k]="";return;}
     status[k]=ok?(v?"ok":""):"bad";
     if(!ok&&!firstBad)firstBad=k;
   });
   if(!firstBad){finish();render();return;}
   mistakes++;shakeKey=firstBad;
   var g=diagnose(firstBad,vals[firstBad]||"");noteSlip(g.slip,1);
-  say("Nearly. Start with the red furthest to the right. "+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
+  say((P.tool==="long"?"Nearly. Start with the first red box, working down the rows. ":"Nearly. Start with the red furthest to the right. ")+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
 }
 function finish(){
   done=true;sel=null;lastJ=null;
   var t=S.tools[tool],msg;
   t.done++;
-  if(mistakes===0){t.clean++;t.run++;t.messy=0;msg="Spot on, first time.";}
+  if(P.helped){t.run=0;msg="You finished it, with some help from Show.";}
+  else if(mistakes===0){t.clean++;t.run++;t.messy=0;msg="Spot on, first time.";}
   else{t.run=0;t.messy++;msg="You got there. "+mistakes+(mistakes===1?" slip":" slips")+" fixed along the way.";}
   if(t.run>=3&&t.level<3){t.level++;t.run=0;msg+=" Level up: "+TOOLS[tool].levels[t.level-1]+" sums next.";}
   else if(t.messy>=3&&t.level>1){t.level--;t.messy=0;msg+=" Let's steady things with a few smaller sums.";}
@@ -737,7 +892,97 @@ function whyHTML(j){
   h+="<p>"+tot+(j?" "+place:"")+" is the same as "+out+" "+nu+" and "+d+" "+unit(j,d)+". A box only holds one digit, so the "+d+" stays here and the "+out+" moves "+(last?"to the front, where the "+PLACES[j+1]+" go.":"to the "+PLACES[j+1]+" column, where "+PLACES[j+1]+" belong.")+"</p>";
   return h;
 }
+function splitHTML(tot,out,last){
+  if(!out)return'<div class="split"><div><b>'+tot+"</b>goes in this box</div></div><p>"+tot+" is one digit, so it fits in the box. Nothing to carry.</p>";
+  var d=tot%10;
+  return'<div class="split"><div class="up"><b>'+out+"</b>"+(last?"goes at the front of the row":"carried to the next column")+"</div><div><b>"+d+"</b>stays in this box</div></div>"
+    +"<p>"+tot+" is "+out+(out===1?" ten":" tens")+" and "+d+". A box only holds one digit, so the "+d+" stays here and the "+out+" moves one column to the left.</p>";
+}
+function longStages(){
+  var n=P.n,A=P.A,b0=P.B[0],b1=P.B[1],st=[],j;
+  function row(r,j){
+    var b=r===1?b0:b1,C=r===1?P.C1:P.C2,T=r===1?P.T1:P.T2,c=C[j],tot=T[j],out=C[j+1],d=tot%10,last=j===n-1;
+    var key=r===1?"p"+j:"q"+(j+1),fill=[key],hl=["A"+j,r===1?"B0":"B1",key];
+    if(out)fill.push(last?(r===1?"p"+n:"q"+(n+1)):(r===1?"c":"d")+(j+1));
+    if(j>=1)hl.push((r===1?"c":"d")+j);
+    var lead=r===1?(j===0?"First row: multiply the top number by the "+b0+". Ones first: ":cap(PLACES[j])+" next: "):(j===0?"Now multiply by the "+b1+": ":"Next: ");
+    var text=lead+A[j]+" × "+b+" = "+A[j]*b+(c?", and the carried "+c+" makes "+tot+". ":". ")
+      +(!out?"Write the "+tot+".":!last?tot+" is too big for one box. Write the "+d+" and carry the "+out+" to the next column.":"Write the "+d+". There are no digits left to multiply, so the "+out+" goes at the front of the row.");
+    var why="<h3>"+(r===1?"First row: × "+b0:"Second row: × "+b1+"0")+"</h3>"
+      +'<div class="eq">'+A[j]+" × "+b+" = "+(c?A[j]*b:"<u>"+tot+"</u>")+"</div>"
+      +(c?'<div class="eq">'+A[j]*b+" + <em>"+c+"</em> = <u>"+tot+"</u></div><p>The small green "+c+" is the carry from the column before.</p>":"")
+      +splitHTML(tot,out,last);
+    return{fill:fill,hl:hl,text:text,why:why};
+  }
+  for(j=0;j<n;j++)st.push(row(1,j));
+  st.push({fill:["q0"],hl:["B1","q0"],
+    text:"Second row: now the "+b1+" in the tens place. It is worth "+b1+"0, so first write a 0 in the ones place. The 0 holds the place, so this row lands one column to the left.",
+    why:'<h3>Why the 0?</h3><div class="eq">'+b1+"0 = "+b1+" × 10</div><p>The "+b1+" in "+P.y+" is in the tens place, so it is worth "+b1+"0. This row works out "+P.x+" × "+b1+"0. Multiplying by 10 moves every digit one place to the left, and the 0 fills the empty ones place.</p>"});
+  for(j=0;j<n;j++)st.push(row(2,j));
+  for(j=0;j<P.L;j++){
+    var S=P.S[j],E=P.E[j],out=P.E[j+1]&&j+1<P.L?P.E[j+1]:0,d=S%10,fill=["a"+j],hl=["p"+j,"q"+j,"a"+j],parts=[];
+    if(out)fill.push("e"+(j+1));
+    if(j>=1)hl.push("e"+j);
+    if(j<P.len1)parts.push(P.r1[j]);
+    if(j<P.len2)parts.push(P.r2[j]);
+    if(E)parts.push("<em>"+E+"</em>");
+    if(lone(j)){
+      st.push({fill:fill,hl:hl,
+        text:cap(PLACES[j])+" next: only the second row has a digit here, and nothing is carried in. The "+S+" comes straight down.",
+        why:"<h3>Adding the rows: the "+PLACES[j]+'</h3><div class="eq"><u>'+S+"</u></div><p>The first row stops before this column, so there is nothing to add. Write the "+S+" in the answer.</p>"});
+      continue;
+    }
+    st.push({fill:fill,hl:hl,
+      text:(j===0?"Now add the two rows. Ones first: ":cap(PLACES[j])+" next: ")+addText(j)+" = "+S+". "+(out?S+" is too big for one box. Write the "+d+" and carry the "+out+" to the next column.":"Write the "+S+"."),
+      why:"<h3>Adding the rows: the "+PLACES[j]+"</h3>"+'<div class="eq">'+parts.join(" + ")+" = <u>"+S+"</u></div>"+(E?"<p>The small green "+E+" is the carry from the column before.</p>":"")+splitHTML(S,out,false)});
+  }
+  return st;
+}
+/* Long multiplication has one Show button per section: 1 = first row, 2 = second row, 3 = adding up.
+   Each walks through only its own stages, then hands back to her. */
+function secKeys(s){
+  var n=P.n,r=[],i;
+  if(s===1){for(i=0;i<=n;i++)r.push("p"+i);for(i=1;i<n;i++)r.push("c"+i);}
+  else if(s===2){for(i=0;i<=n+1;i++)r.push("q"+i);for(i=1;i<n;i++)r.push("d"+i);}
+  else{for(i=0;i<=n+1;i++)r.push("a"+i);for(i=1;i<=n+1;i++)r.push("e"+i);}
+  return r;
+}
+function secDone(s){return secKeys(s).every(function(k){return P.exp[k]===""||isCarry(k)||status[k]==="ok";});}
+function secRange(s,count){var n=P.n;return s===1?[0,n-1]:s===2?[n,2*n]:[2*n+1,count-1];}
+function putRight(k){vals[k]=P.exp[k];status[k]=P.exp[k]?"ok":"";ink[k]=[];wasRead[k]=false;}
+function showSection(s){
+  if(done||demo||!P)return;
+  clearTimeout(timer);pending=null;cur=null;lastJ=null;rubbing=false;sel=null;
+  if(!P.helped){P.helped=true;var t=S.tools[tool];t.shown=(t.shown||0)+1;t.run=0;save();$("run").textContent="";}
+  /* the rows above must be right before this part can be explained */
+  for(var e=1;e<s;e++)secKeys(e).forEach(function(k){if((vals[k]||"")!==P.exp[k])putRight(k);});
+  secKeys(s).forEach(clearCell);
+  var r=secRange(s,longStages().length);
+  demo={sec:s,i:r[0],from:r[0],to:r[1],base:{vals:Object.assign({},vals),status:Object.assign({},status),ink:Object.assign({},ink),wasRead:Object.assign({},wasRead)}};
+  applyDemo();
+}
+function applyDemoLong(){
+  var i=demo.i,st=longStages(),s;
+  sel=null;demoHL={};
+  if(demo.sec){
+    vals=Object.assign({},demo.base.vals);status=Object.assign({},demo.base.status);ink=Object.assign({},demo.base.ink);wasRead=Object.assign({},demo.base.wasRead);
+    for(s=demo.from;s<=Math.min(i,demo.to);s++)st[s].fill.forEach(putRight);
+    if(i<=demo.to){demoCol=i;st[i].hl.forEach(function(id){demoHL[id]=1;});say(st[i].text);$("why").innerHTML=st[i].why;}
+    else{
+      demo=null;demoCol=-1;
+      if(complete())finish();
+      else{advance();prompt();}
+    }
+    render();return;
+  }
+  vals={};status={};ink={};wasRead={};
+  for(s=0;s<Math.min(i+1,st.length);s++)st[s].fill.forEach(function(k){vals[k]=P.exp[k];status[k]="ok";});
+  if(i<st.length){demoCol=i;st[i].hl.forEach(function(id){demoHL[id]=1;});say(st[i].text);$("why").innerHTML=st[i].why;}
+  else{demoCol=-1;done=true;say("So "+P.x+" × "+P.y+" = "+P.prod+". That is "+P.x*P.B[0]+" + "+P.x*P.B[1]*10+". Now try the next one yourself.","good");}
+  render();
+}
 function applyDemo(){
+  if(P.tool==="long"){applyDemoLong();return;}
   var n=P.n,i=demo.i,j;
   vals={};status={};ink={};wasRead={};sel=null;
   for(j=0;j<Math.min(i+1,n);j++){
@@ -760,6 +1005,7 @@ $("show").addEventListener("click",function(){
   demo={i:0};applyDemo();
 });
 $("step").addEventListener("click",function(){if(!demo||done)return;demo.i++;applyDemo();});
+[1,2,3].forEach(function(s){$("show"+s).addEventListener("click",function(){showSection(s);});});
 
 /* ---------- home and grown-ups ---------- */
 function renderHome(){
