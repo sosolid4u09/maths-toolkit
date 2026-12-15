@@ -275,6 +275,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
 </section>
 
+<div class="oops" id="oops" hidden><div class="obox parch" id="obox" role="dialog" aria-label="Let's look again"></div></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -338,6 +339,36 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .under .seg button{padding:5px 12px;font-size:14px}
 .under .seg button[aria-pressed="true"]{background:var(--soft);color:#fff}
 .tip{font-size:15px;color:var(--soft);margin:10px 0 0}
+.workrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center}
+.workrow .sumwrap{flex:1 1 auto;min-width:0}
+.notebook{flex:1 1 260px;max-width:400px;min-width:240px;border-radius:16px;overflow:hidden;background:#fffdf6;border:2px solid var(--line);box-shadow:0 6px 18px rgba(42,29,85,.12)}
+.nbhead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#efe2bf;font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink)}
+.nbhead button{background:#fffaee;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+#nb{display:block;width:100%;height:330px;touch-action:none;cursor:crosshair;background:linear-gradient(90deg,transparent 34px,#f3a4a4 34px,#f3a4a4 36px,transparent 36px),repeating-linear-gradient(transparent 0 31px,#cfe0f5 31px 32px)}
+.oops{position:fixed;inset:0;z-index:18;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,8,20,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.obox{width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:24px;background:var(--paper);border:4px solid var(--bad);box-shadow:0 20px 60px rgba(0,0,0,.5);padding:0 22px 20px;animation:oopsin .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes oopsin{0%{transform:translateY(40px) scale(.9);opacity:0}60%{transform:translateY(-4px) scale(1.01)}100%{transform:none;opacity:1}}
+.ohead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -22px 14px;padding:12px 22px;background:var(--bad);color:#fff;font-family:var(--display);font-size:22px;font-weight:600}
+.ohead b{font-size:16px;font-weight:500;opacity:.9}
+.owrote{font-family:var(--display);font-size:22px;display:flex;align-items:center;gap:12px}
+.owrote .wd{position:relative;display:inline-flex;align-items:center;justify-content:center;width:56px;height:62px;border-radius:12px;background:var(--badbg);border:3px solid var(--bad);color:var(--bad);font-size:42px;animation:shake .5s .2s}
+.owrote .wd::after{content:"";position:absolute;left:8px;right:8px;top:50%;border-top:5px solid var(--bad);transform:rotate(-30deg)}
+.owhy{font-size:18px;margin:10px 0 14px;padding:10px 14px;border-radius:12px;background:var(--badbg);border-left:6px solid var(--bad)}
+.omh{font-size:20px;margin:0 0 8px}
+.osteps{margin:0 0 12px;padding-left:28px;font-size:19px;line-height:1.5}
+.osteps li{margin:6px 0;opacity:0;animation:stepin .45s ease-out forwards}
+.osteps li::marker{font-family:var(--display);font-weight:600;color:var(--accent)}
+@keyframes stepin{0%{opacity:0;transform:translateX(-12px)}100%{opacity:1;transform:none}}
+.res{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;padding:0 6px;border-radius:8px;background:#f5c24259;box-shadow:inset 0 0 0 2px var(--accent);font-family:var(--display);font-weight:600}
+.res.q{background:#fff;box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+.opic{display:flex;justify-content:center;margin:6px 0 10px;opacity:0;animation:stepin .45s ease-out forwards}
+.obig{font-family:var(--display);font-size:40px;font-weight:500;padding:8px 18px;border-radius:16px;background:var(--card);border:2px dashed var(--line)}
+.obig em{font-style:normal;color:var(--good);font-size:.7em;vertical-align:.25em}
+.otip{font-size:16px;color:var(--soft);margin:4px 0 12px}
+.obtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.obtns .linkbtn{color:var(--soft);border-color:var(--line);background:var(--card)}
+.spell{display:inline-block;margin:4px 0;padding:10px 16px;border-radius:14px;background:#ff827033;border:2px solid var(--bad);font-family:var(--display);font-size:20px}
+.speleg{display:block;width:fit-content;margin:8px auto 0;padding:8px 14px;border-radius:12px;background:#f5c24233;border:2px dashed #f5c242;font-family:var(--display);font-size:19px;color:var(--gold2)}
 .stage.long{--cell:clamp(44px,7.5vw,76px)}
 .cell.ans.nol{border-top:2px dashed var(--line);border-radius:10px}
 .cell.lab{font-family:var(--body);font-size:13px;font-weight:600;color:var(--soft)}
@@ -368,7 +399,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
   <div class="sheet parch">
     <div class="coach" id="coach" role="status" aria-live="polite"></div>
+    <div class="workrow">
     <div class="sumwrap"><div class="stage" id="stage"><div class="sum" id="sum"></div><canvas id="ink" aria-label="Writing area"></canvas><canvas id="fx" aria-hidden="true"></canvas></div><div class="why" id="why" hidden></div></div>
+    <div class="notebook"><div class="nbhead"><span>My working out</span><button type="button" id="nb-clear">Clear</button></div><canvas id="nb" aria-label="Notebook for working out"></canvas></div>
+    </div>
     <div class="acts">
       <button type="button" id="rub" aria-pressed="false">Rub out</button>
       <button type="button" id="show">Show answer</button>
@@ -706,7 +740,7 @@ function diagnose(k,v){
   if(d===prev%10)return{slip:"swapped",msg:"The "+PLACES[i-1]+" column made "+prev+". You carry the tens digit of "+prev+", and the ones digit stays in the answer."};
   return{slip:"carryValue",msg:"The "+PLACES[i-1]+" column made "+prev+". Which digit of "+prev+" gets carried?"};
 }
-function noteSlip(s,by){var t=S.tools[tool];t.slips[s]=Math.max(0,(t.slips[s]||0)+by);if(!t.slips[s])delete t.slips[s];save();}
+function noteSlip(s,by){trackSlip(s,by);var t=S.tools[tool];t.slips[s]=Math.max(0,(t.slips[s]||0)+by);if(!t.slips[s])delete t.slips[s];save();}
 
 /* ---------- coach prompts ---------- */
 function say(msg,cls){if(teachTry&&!cls)msg="Your turn: "+msg;var c=$("coach");c.textContent=msg;c.className="coach"+(cls?" "+cls:"");}
@@ -988,6 +1022,7 @@ function render(){
   if(fx.width!==cv.width||fx.height!==cv.height){fx.width=cv.width;fx.height=cv.height;}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   st.classList.toggle("rubbing",rubbing);
+  nbSize();
   draw();
   $("next").hidden=!done;
   $("check").hidden=done||!!demo||S.mode!=="solo";
@@ -1143,7 +1178,7 @@ function recognise(k){
 /* ---------- marking ---------- */
 function newQ(){
   P=gen(tool,teachTry?1:S.tools[tool].level);vals={};status={};ink={};wasRead={};readAt={};lastJ=null;pending=null;clearTimeout(timer);cur=null;rubbing=false;
-  mistakes=0;done=false;demo=null;demoCol=-1;demoHL={};
+  mistakes=0;done=false;demo=null;demoCol=-1;demoHL={};if(!P.wrong)P.wrong={};nbClear();closeOops();
   $("next").textContent="Next question →";
   sel=S.mode==="coach"?P.steps[0]:null;renderChrome();prompt();render();
 }
@@ -1164,6 +1199,7 @@ function judge(k,d){
       if(P.wrong)P.wrong[k]=(P.wrong[k]||0)+1;
       var g=diagnose(k,d);noteSlip(g.slip,1);lastJ={k:k,slip:g.slip};
       if(g.help){P.help=g.help;$("why").innerHTML=g.help;}
+      (function(kk,vv,mm){setTimeout(function(){if(status[kk]==="bad")mistakeCard(kk,vv,mm);},450);})(k,d,g.msg);
       say((k.charAt(0)==="x"?"":"I read that as "+d+". ")+g.msg,"bad");
     }
   }else{status[k]="";}
@@ -1184,6 +1220,7 @@ function check(){
   if(P.wrong)P.wrong[firstBad]=(P.wrong[firstBad]||0)+1;
   var g=diagnose(firstBad,vals[firstBad]||"");noteSlip(g.slip,1);
   if(g.help){P.help=g.help;$("why").innerHTML=g.help;}
+  (function(kk,vv,mm){setTimeout(function(){mistakeCard(kk,vv,mm);},450);})(firstBad,vals[firstBad]||"",g.msg);
   say((P.tool==="long"?"Nearly. Start with the first red box, working down the rows. ":P.tool==="div"?"Nearly. Start with the red furthest to the left. ":P.tool==="rem"?"Nearly. ":"Nearly. Start with the red furthest to the right. ")+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
 }
 function finish(){
@@ -1202,6 +1239,7 @@ function finish(){
   save();say(msg+" +"+res.pts+" points!","good");
   $("run").textContent=t.run?t.run+" in a row with no slips":"";
   celebrate(res);
+  spellCheck();
 }
 
 /* ---------- show answer: a worked example, one step per press ---------- */
@@ -1734,6 +1772,228 @@ function endLesson(){
 }
 function onNext(){if(teachTry&&teachTry.left<=0){endLesson();return;}newQ();}
 
+/* ---------- the working-out notebook: free scribbling beside the sum, never read or marked ---------- */
+var nb=$("nb"),nbx=nb.getContext("2d"),nbStrokes=[],nbCur=null;
+function nbSize(){
+  var dpr=window.devicePixelRatio||1,w=nb.clientWidth,h=nb.clientHeight;
+  if(!w||!h)return;
+  if(nb.width!==Math.round(w*dpr)||nb.height!==Math.round(h*dpr)){nb.width=Math.round(w*dpr);nb.height=Math.round(h*dpr);nbDraw();}
+}
+function nbDraw(){
+  var dpr=window.devicePixelRatio||1;
+  nbx.setTransform(dpr,0,0,dpr,0,0);nbx.clearRect(0,0,nb.width,nb.height);
+  nbx.lineCap="round";nbx.lineJoin="round";nbx.lineWidth=3;nbx.strokeStyle="#2a1d55";nbx.fillStyle="#2a1d55";
+  nbStrokes.concat(nbCur?[nbCur]:[]).forEach(function(s){
+    nbx.beginPath();
+    if(s.length===1){nbx.arc(s[0][0],s[0][1],1.6,0,6.3);nbx.fill();return;}
+    nbx.moveTo(s[0][0],s[0][1]);for(var i=1;i<s.length;i++)nbx.lineTo(s[i][0],s[i][1]);nbx.stroke();
+  });
+}
+function nbPos(e){var r=nb.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+nb.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="pen"&&!penSeen){penSeen=true;setTip();}
+  if(penSeen&&e.pointerType==="touch")return;
+  e.preventDefault();nbCur=[nbPos(e)];try{nb.setPointerCapture(e.pointerId);}catch(x){}nbDraw();
+});
+nb.addEventListener("pointermove",function(e){
+  if(!nbCur)return;e.preventDefault();
+  var evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  if(!evs.length)evs=[e];
+  evs.forEach(function(ev){nbCur.push(nbPos(ev));});
+  nbDraw();
+});
+function nbEnd(){if(nbCur){nbStrokes.push(nbCur);nbCur=null;nbDraw();}}
+nb.addEventListener("pointerup",nbEnd);nb.addEventListener("pointercancel",nbEnd);
+function nbClear(){nbStrokes=[];nbCur=null;nbDraw();}
+$("nb-clear").addEventListener("click",nbClear);
+
+/* ---------- the mistake card: the full method for that box, step by step ---------- */
+/* first miss on a box: every worked-out number shows as ?; the second miss on the same box shows them */
+function methodFor(k,reveal){
+  function R(v){return reveal?'<b class="res">'+v+"</b>":'<b class="res q">?</b>';}
+  var kind=k.charAt(0),i=+k.slice(1),T=P.tool,st=[],title="",pic="";
+  function column(op,a,b,c,tot,place,next,last){
+    var base=op==="+"?a+b:a*b;
+    st.push((op==="+"?"Add the "+place+" digits: ":"Multiply first: ")+a+" "+op+" "+b+" = "+R(base)+".");
+    if(c)st.push("Then add the carry from the small box: "+R(base)+" + "+c+" = "+R(tot)+".");
+    if(tot>=10){
+      st.push(R(tot)+" is too big for one box. It is "+R(Math.floor(tot/10))+" tens and "+R(tot%10)+" ones.");
+      st.push("Write the ones digit, "+R(tot%10)+", in this box. The tens digit, "+R(Math.floor(tot/10))+", "+(last?"goes at the front.":"is carried to the "+next+"."));
+    }else st.push(R(tot)+" fits in one box. Write "+R(tot)+".");
+    pic='<div class="obig">'+a+" "+op+" "+b+(c?" + <em>"+c+"</em>":"")+" = "+R(tot)+"</div>";
+  }
+  function carryBox(prev,place,carried,where){
+    if(!carried){st.push("The "+place+" made "+prev+".");st.push(prev+" is less than 10, so it fits in its own box.");st.push("Nothing to carry: leave this small box empty.");return;}
+    st.push("The "+place+" made "+R(prev)+".");
+    st.push(R(prev)+" is too big for one box: "+R(Math.floor(prev/10))+" tens and "+R(prev%10)+" ones.");
+    st.push("The ones stay in that box. The tens digit, "+R(carried)+", is carried "+where+".");
+  }
+  function lastCarry(prev,carried){
+    if(!carried){st.push("The last column made "+prev+", which is less than 10.");st.push("Nothing is carried out of it, so this box stays empty.");return;}
+    st.push("The last column made "+R(prev)+".");
+    st.push("Its tens digit, "+R(carried)+", was carried, but there is no column left.");
+    st.push("So it goes straight into the front box: "+R(carried)+".");
+  }
+  if(T==="add"||T==="mul"){
+    var add=T==="add",n=P.n;
+    if(kind==="c"){title="The carry";carryBox(P.T[i-1],PLACES[i-1]+" column",P.C[i],"to the "+PLACES[i]);}
+    else if(i===n){title="The front box";lastCarry(P.T[n-1],P.C[n]);}
+    else{title=cap(PLACES[i])+" column";column(add?"+":"×",P.A[i],add?P.B[i]:P.m,P.C[i],P.T[i],PLACES[i],PLACES[i+1],i===n-1);}
+  }else if(T==="sub"){
+    var A=P.A,B=P.B;
+    if(kind==="a"){
+      title=cap(PLACES[i])+" column";var e=P.E[i],b=B[i];
+      st.push("Look at the "+PLACES[i]+": the top is "+A[i]+", the bottom is "+b+".");
+      if(P.recv[i]){st.push(A[i]+" is smaller than "+b+", so you can't take away yet.");st.push("Exchange: take one "+unit(i+1,1)+" from next door. It is worth 10 "+PLACES[i]+", so "+A[i]+" becomes "+R(e)+".");}
+      else if(P.lend[i])st.push("One was taken from this column for the column on its right, so the "+A[i]+" is "+R(e)+" now.");
+      else st.push(A[i]+" is big enough to take "+b+" away. No exchange needed.");
+      st.push("Always top take away bottom: "+R(e)+" − "+b+" = "+R(P.T[i])+".");
+      st.push("Write "+R(P.T[i])+" in the box.");
+      pic='<div class="obig">'+R(e)+" − "+b+" = "+R(P.T[i])+"</div>";
+    }else if(kind==="x"){
+      title="Crossing out";
+      if(P.exp[k]){st.push("Look at the column to the right: "+A[i-1]+" − "+B[i-1]+".");st.push(A[i-1]+" is smaller than "+B[i-1]+", so it can't be done.");st.push("Take one "+unit(i,1)+" from the "+A[i]+" next door. Show it by crossing out the "+A[i]+".");}
+      else{st.push("Look at the column to the right: "+A[i-1]+" − "+B[i-1]+".");st.push(A[i-1]+" is big enough, so no exchange is needed.");st.push("So the "+A[i]+" is not crossed out.");}
+    }else if(kind==="c"){
+      title="After crossing out";
+      if(P.exp[k]){st.push("You crossed out the "+A[i]+", because one was taken from it.");st.push("What's left: "+A[i]+" − 1 = "+R(A[i]-1)+".");st.push("Write "+R(A[i]-1)+" in the small box above it.");}
+      else st.push("The "+A[i]+" wasn't crossed out, so nothing goes above it.");
+    }else{
+      title="The exchanged ten";
+      if(P.exp[k]){st.push("The "+unit(i+1,1)+" you took is worth 10 "+PLACES[i]+".");st.push("It joins the "+A[i]+": "+A[i]+" + 10 = "+R(A[i]+10)+".");st.push("Show it with a small "+R(1)+" in front of the "+A[i]+".");}
+      else st.push("This column doesn't need an exchange, so no small 1 here.");
+    }
+  }else if(T==="long"){
+    var n2=P.n,b0=P.B[0],b1=P.B[1];
+    if(kind==="p"){title="First row: × "+b0;if(i===n2)lastCarry(P.T1[n2-1],P.C1[n2]);else column("×",P.A[i],b0,P.C1[i],P.T1[i],PLACES[i],"next column",i===n2-1);}
+    else if(kind==="q"){
+      title="Second row: × "+b1+"0";
+      if(i===0){st.push("This row multiplies by the "+b1+" in the tens place.");st.push("That "+b1+" is worth "+b1+"0. Multiplying by 10 moves every digit one place to the left.");st.push("So the ones place is empty. Fill it with a "+R(0)+": the place holder.");}
+      else if(i===n2+1)lastCarry(P.T2[n2-1],P.C2[n2]);
+      else{st.push("Use only this row's carries, in the top line of small boxes.");column("×",P.A[i-1],b1,P.C2[i-1],P.T2[i-1],"","next column",i-1===n2-1);}
+    }else if(kind==="c"){title="First row carry";carryBox(P.T1[i-1],"column before",P.C1[i],"into this column");}
+    else if(kind==="d"){title="Second row carry";carryBox(P.T2[i-1],"column before",P.C2[i],"into this column");}
+    else if(kind==="e"){title="Adding-up carry";carryBox(P.S[i-1],PLACES[i-1]+" column",P.E[i],"to the "+PLACES[i]);}
+    else{
+      title="Adding the rows: "+PLACES[i];
+      if(P.exp[k]===""){st.push("The answer only has "+P.L+" digits.");st.push("So this box stays empty.");}
+      else{
+        var parts=[];if(i<P.len1)parts.push(P.r1[i]);if(i<P.len2)parts.push(P.r2[i]);
+        st.push("Add the "+PLACES[i]+" of both rows: "+(parts.join(" + ")||"0")+(P.E[i]?" + the carried "+P.E[i]:"")+" = "+R(P.S[i])+".");
+        if(P.S[i]>=10){st.push(R(P.S[i])+" is too big for one box: write the "+R(P.S[i]%10)+" and carry the "+R(Math.floor(P.S[i]/10))+".");}
+        else st.push("Write "+R(P.S[i])+".");
+        pic='<div class="obig">'+(parts.join(" + ")||"0")+(P.E[i]?" + <em>"+P.E[i]+"</em>":"")+" = "+R(P.S[i])+"</div>";
+      }
+    }
+  }else if(T==="div"){
+    var d=P.d;
+    if(kind==="a"){
+      var cur=P.CUR[i],q=P.Q[i],rin=P.RIN[i];title="Dividing "+cur+" by "+d;
+      if(P.lead[i]){st.push(P.A[i]+" ÷ "+d+": "+d+" is bigger than "+P.A[i]+", so it doesn't go.");st.push("Leave the top blank, or write 0.");st.push("Carry the "+P.A[i]+" in front of the next digit.");}
+      else{
+        st.push(rin?"The small "+rin+" in front makes it "+cur+".":"Look at the "+P.A[i]+".");
+        st.push("Count up in "+d+"s: "+upList(cur,d)+". Stop before you go past "+cur+".");
+        st.push("The biggest that fits is "+R(q*d)+", which is "+R(q)+" × "+d+".");
+        st.push("Write "+R(q)+" on top.");
+        pic=ladderHTML(cur,d,{gold:reveal});
+      }
+    }else{
+      var c2=P.CUR[i+1],q2=P.Q[i+1],r2=P.R[i+1];title="The carried remainder";
+      if(q2===0){st.push(d+" doesn't go into "+c2+".");st.push("So the whole "+R(c2)+" is carried: write it small in front of the "+P.A[i]+".");}
+      else if(!r2){st.push(q2+" × "+d+" = "+c2+" exactly.");st.push("Nothing is left over, so nothing is carried.");}
+      else{st.push("In the column before: "+q2+" × "+d+" = "+q2*d+".");st.push("Left over: "+c2+" − "+q2*d+" = "+R(r2)+".");st.push("Carry it: write a small "+R(r2)+" in front of the "+P.A[i]+".");}
+    }
+  }else if(T==="rem"){
+    var x=P.x,dd=P.d,qq=P.q,RR=P.R;
+    if(kind==="a"){
+      title="How many "+dd+"s fit into "+x+"?";
+      st.push("Count up in "+dd+"s: "+upList(x,dd)+".");
+      st.push("Stop before you go past "+x+". The biggest that fits is "+R(qq*dd)+".");
+      st.push(R(qq*dd)+" = "+R(qq)+" × "+dd+", so the answer is "+R(qq)+".");
+      pic=ladderHTML(x,dd,{gold:reveal});
+    }else{
+      title="What's left over?";
+      st.push(qq+" × "+dd+" = "+qq*dd+". That's the part that makes full groups.");
+      st.push("Left over: "+x+" − "+qq*dd+" = "+R(RR)+".");
+      st.push("Golden rule check: "+R(RR)+" is smaller than "+dd+". ✓");
+      pic=x<=60?dotsSVG(x,dd):"";
+    }
+  }
+  return{title:title,steps:st,pic:pic};
+}
+function mistakeCard(k,v,msg){
+  if(!P||demo)return;
+  var reveal=(P.wrong&&P.wrong[k]||1)>=2,m=methodFor(k,reveal);
+  var wrote=v==="X"?"You crossed this digit out":v===""?"This box was left empty":'You wrote <span class="wd">'+esc(v)+"</span>";
+  var h='<div class="ohead"><span>Let\'s look again</span><b>'+esc(m.title)+"</b></div>"
+    +'<div class="owrote">'+wrote+'</div><p class="owhy">'+esc(msg)+"</p>"
+    +'<h3 class="omh">The method, step by step</h3><ol class="osteps">'
+    +m.steps.map(function(s,j){return'<li style="animation-delay:'+(.25+j*.45).toFixed(2)+'s">'+s+"</li>";}).join("")+"</ol>"
+    +(m.pic?'<div class="opic" style="animation-delay:'+(.25+m.steps.length*.45).toFixed(2)+'s">'+m.pic+"</div>":"")
+    +'<p class="otip">'+(reveal?"Now write it in the box.":"Work out each ? yourself, using your notebook. Then have another go.")+"</p>"
+    +'<div class="obtns"><button type="button" class="btn goldbtn" id="oops-ok">Got it, let me try again</button>'
+    +(v!=="X"&&v!==""&&S.mode==="coach"?'<button type="button" class="linkbtn" id="oops-nm">That\'s not what I wrote</button>':"")+"</div>";
+  $("obox").innerHTML=h;$("oops").hidden=false;$("obox").scrollTop=0;
+  $("oops-ok").focus();
+}
+function closeOops(){$("oops").hidden=true;$("obox").innerHTML="";}
+$("oops").addEventListener("click",function(e){
+  if(e.target.id==="oops-ok")closeOops();
+  else if(e.target.id==="oops-nm"){closeOops();$("notmine").click();}
+});
+
+/* ---------- spell check: the same slip again and again gets its own reminder ---------- */
+var TIPS={
+  forgotCarry:{fix:"After each column, look at the small carry box. If there's a carry, add it on before you write anything.",eg:"4 + 6 = 10, then + the carried 1 = 11"},
+  swapped:{fix:"When a column makes a two-digit number, the ones digit goes in the box and the tens digit is carried.",eg:"15: write the 5, carry the 1"},
+  fact:{fix:"Slow down on the number fact. Say it out loud, or count up in your notebook to check.",eg:"7 × 8: 7, 14, 21, 28, 35, 42, 49, 56"},
+  order:{fix:"Multiply first, then add the carry. Never add the carry before multiplying.",eg:"4 × 7 = 28, then + 3 = 31"},
+  lastCarry:{fix:"If the last column makes 10 or more, its carry goes straight to the front of the answer.",eg:"8 × 6 = 48: write 8, and the 4 goes at the front"},
+  ghostCarry:{fix:"Only carry when a column makes 10 or more. Less than 10? Nothing to carry.",eg:"3 + 4 = 7: no carry"},
+  carryValue:{fix:"You carry the tens digit of the column's total.",eg:"32: carry the 3"},
+  empty:{fix:"Fill in every box before you move on.",eg:"Work right to left, one box at a time"},
+  flipped:{fix:"Always top take away bottom. If the top is smaller, exchange first.",eg:"2 − 7? Exchange: 12 − 7 = 5"},
+  forgotBorrow:{fix:"After you cross out a digit, use its new, smaller value.",eg:"5 crossed out becomes 4"},
+  ghostBorrow:{fix:"Only exchange when the top digit is smaller than the bottom one.",eg:"8 − 3: no exchange needed"},
+  missedCross:{fix:"Top smaller than bottom? Cross out the digit next door and take one from it.",eg:"52 − 37: 2 is smaller than 7, so cross out the 5"},
+  newDigit:{fix:"The crossed-out digit goes down by one. Write the new digit above it.",eg:"5 → 4"},
+  tenMark:{fix:"The ten you took makes a small 1 in front of the digit.",eg:"2 becomes 12"},
+  placeholder:{fix:"The second row of long multiplication always starts with a 0 in the ones place.",eg:"34 × 20: write 0 first, then 68"},
+  oldCarry:{fix:"Each row has its own carries. In the second row, use only the top line of small boxes.",eg:"Ignore the first row's carries"},
+  overshoot:{fix:"Check your answer digit by multiplying back. If it comes to more than the number, go down one.",eg:"29 ÷ 4: 8 × 4 = 32 is too many, so 7"},
+  undershoot:{fix:"If what's left over is as big as the number you divide by, another one fits. Go up one.",eg:"29 ÷ 4: 6 × 4 = 24 leaves 5, room for one more"},
+  remainder:{fix:"Left over = the number − (top digit × divisor). Carry it small in front of the next digit.",eg:"29 − 28 = 1, carry the 1"},
+  leading:{fix:"If the first digit is too small to divide, leave the top blank and carry it.",eg:"2 ÷ 4 doesn't go: carry the 2"},
+  tooMany:{fix:"Count up the times table and stop BEFORE you go past the number.",eg:"23 ÷ 4: 24 is too many, so stop at 20"},
+  tooFew:{fix:"If what's left is as big as the group, you can make another group.",eg:"23 ÷ 4: 4 × 4 = 16 leaves 7, room for one more"},
+  remSwap:{fix:"The answer is how many groups. The remainder is the few left over. Don't mix them up.",eg:"23 ÷ 4 = 5 r 3"},
+  remTooBig:{fix:"Golden rule: the remainder must be smaller than the number you divide by.",eg:"÷ 4: remainder 0, 1, 2 or 3"},
+  remCount:{fix:"The remainder is what's LEFT: the number take away the full groups.",eg:"23 − 20 = 3"}
+};
+function trackSlip(s,by){
+  if(!S.recent)S.recent=[];
+  if(by>0)S.recent.push(s);
+  else{var i=S.recent.lastIndexOf(s);if(i>=0)S.recent.splice(i,1);}
+  if(S.recent.length>15)S.recent=S.recent.slice(-15);
+}
+/* after a question: if one slip has happened 3 or more times in her last 15, show a reminder (once a day per slip) */
+function spellCheck(){
+  if(!S.recent||!S.recent.length)return;
+  var c={},best=null,today=dstr(new Date());S.nag=S.nag||{};
+  S.recent.forEach(function(s){c[s]=(c[s]||0)+1;if(c[s]>=3&&S.nag[s]!==today&&TIPS[s]&&(!best||c[s]>c[best]))best=s;});
+  if(!best)return;
+  S.nag[best]=today;save();
+  var p=S.rewards.pet,st=pstage(p.xp),tip=TIPS[best];
+  setTimeout(function(){
+    play("hoot");
+    modal('<div style="display:flex;justify-content:center">'+petSVG(st,p.col,"content",110)+'</div><h2 class="gold">Spell check!</h2>'
+      +"<p>"+(st?esc(cap(petName()))+" noticed":"I noticed")+" the same slip "+c[best]+" times in your last few questions:</p>"
+      +'<div class="spell"><b>'+esc(SLIPS[best]||best)+"</b></div>"
+      +'<h3 style="font-size:20px;margin:12px 0 6px">Next time</h3><p style="color:var(--ink);font-size:18px">'+tip.fix+"</p>"
+      +'<div class="speleg">'+tip.eg+"</div>"
+      +'<button type="button" class="btn goldbtn" data-close style="margin-top:14px">I\'ll remember!</button>',false);
+  },1100);
+}
 /* ---------- home and grown-ups ---------- */
 function renderHome(){
   var R=S.rewards,i=rankOf(R.points),nx=i<THRESH.length-1;
