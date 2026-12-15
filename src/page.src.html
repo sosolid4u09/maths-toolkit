@@ -76,6 +76,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tool h2{font-size:24px;padding-left:10px}
 .tool .eg{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;background:#f8eed6;color:#2a1d55;border-radius:12px;padding:10px 14px;white-space:pre;line-height:1.25;align-self:flex-start;text-align:right;margin-left:10px;box-shadow:inset 0 0 0 1px #e3d2a6}
 .tool .eg u{text-decoration:none;border-bottom:3px solid #2a1d55;display:inline-block}
+.tool .eg .bs{border-top:3px solid #2a1d55;border-left:3px solid #2a1d55;border-top-left-radius:8px;padding-left:4px;display:inline-block}
 .tool .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-left:10px}
 .tool .acts2 .btn{height:46px;font-size:17px;padding:0 16px}
 .pips{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
@@ -182,6 +183,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="stat" id="stat-long">No questions yet</div>
       <div class="acts2"><a class="btn goldbtn" href="#long">Practise</a><a class="btn ghost" href="#teach-long">Teach me</a></div>
     </div>
+    <div class="tool" style="--tc:#6a4fd1">
+      <div class="sp">Spellbook V</div>
+      <h2>Short division</h2>
+      <div class="eg">    7 3
+4 <span class="bs">2 9 2</span></div>
+      <div class="pips" id="pips-div"></div>
+      <div class="stat" id="stat-div">No questions yet</div>
+      <div class="acts2"><a class="btn goldbtn" href="#div">Practise</a><a class="btn ghost" href="#teach-div">Teach me</a></div>
+    </div>
   </div>
 
   <div class="two">
@@ -213,6 +223,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .ms span.hl{background:#f5c24259;box-shadow:inset 0 0 0 2px var(--accent)}
 .ms span.new{color:var(--good)}
 .ms span.st::after{content:"";position:absolute;left:14%;right:14%;top:50%;border-top:4px solid var(--good);transform:rotate(-38deg)}
+.ms span.ov{border-top:4px solid var(--ink);border-radius:0}
+.ms span.bl{border-left:4px solid var(--ink);border-top-left-radius:12px}
 .ms span.lab{font-family:var(--body);font-size:14px;color:var(--soft);font-weight:600}
 .ms span .t1{position:absolute;left:2px;top:4px;font-size:22px;color:var(--good)}
 .picnote{font-family:var(--display);font-size:22px;text-align:center;line-height:1.3}
@@ -302,6 +314,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .stage.long{--cell:clamp(44px,7.5vw,76px)}
 .cell.ans.nol{border-top:2px dashed var(--line);border-radius:10px}
 .cell.lab{font-family:var(--body);font-size:13px;font-weight:600;color:var(--soft)}
+.cell.divd{border-top:4px solid var(--ink)}
+.cell.divd.first{border-left:4px solid var(--ink);border-top-left-radius:16px}
+.cell.dvs{justify-content:flex-end;padding-right:14%}
 </style>
 <section class="view" id="v-practice" hidden>
   <div class="pbar">
@@ -390,19 +405,21 @@ var WEIGHTS=/*WEIGHTS*/;
 "use strict";
 var KEY="mayaToolkit.v1";
 var PLACES=["ones","tens","hundreds","thousands","ten-thousands","hundred-thousands"];
-var KEYS=["add","sub","mul","long"];
+var KEYS=["add","sub","mul","long","div"];
 var TOOLS={add:{title:"Column addition",levels:["2-digit","3-digit","4-digit"]},
            sub:{title:"Column subtraction",levels:["2-digit","3-digit","4-digit"]},
            mul:{title:"Short multiplication",levels:["2-digit × 1","3-digit × 1","4-digit × 1"]},
-           long:{title:"Long multiplication",levels:["2-digit × 2-digit","3-digit × 2-digit","4-digit × 2-digit"]}};
+           long:{title:"Long multiplication",levels:["2-digit × 2-digit","3-digit × 2-digit","4-digit × 2-digit"]},
+           div:{title:"Short division",levels:["2-digit ÷ 1","3-digit ÷ 1","4-digit ÷ 1"]}};
 var SLIPS={forgotCarry:"Forgetting to add the carry",swapped:"Mixing up which digit to write and which to carry",
   fact:"Number fact slips",order:"Adding the carry before multiplying",lastCarry:"Missing the final carry",
   ghostCarry:"Carrying when there is nothing to carry",carryValue:"Carrying the wrong number",empty:"Leaving a box empty",
   flipped:"Taking the top digit from the bottom one",forgotBorrow:"Forgetting one was taken from a column",ghostBorrow:"Crossing out or exchanging when it isn't needed",
   missedCross:"Not crossing out the digit she took from",newDigit:"Wrong or missing digit after crossing out",tenMark:"Wrong or missing small 1 for the exchanged ten",
-  placeholder:"Forgetting the 0 at the start of the second row",oldCarry:"Using the first row's carries in the second row"};
+  placeholder:"Forgetting the 0 at the start of the second row",oldCarry:"Using the first row's carries in the second row",
+  overshoot:"Division: answer digit too big",undershoot:"Division: answer digit too small (room for one more)",remainder:"Division: carrying the wrong remainder",leading:"Division: writing a digit where it doesn't go"};
 
-function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank(),long:blank()},rewards:blankR()};}
+function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank(),long:blank(),div:blank()},rewards:blankR()};}
 function blank(){return{level:1,run:0,messy:0,done:0,clean:0,slips:{}};}
 var S=fresh();
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tools){S=o;KEYS.forEach(function(t){if(!S.tools[t])S.tools[t]=blank();});}}}catch(e){}
@@ -490,6 +507,7 @@ function genLong(level){
 function gen(t,level){
   if(t==="sub")return genSub(level);
   if(t==="long")return genLong(level);
+  if(t==="div")return genDiv(level);
   var n=level+1,lo=Math.pow(10,n-1),hi=Math.pow(10,n)-1,p,tries=0;
   var heavy=(S.tools[t].slips.forgotCarry||0)>=3;
   var want=Math.min(n-1,(level>=3||heavy)?2:1);
@@ -620,6 +638,7 @@ function lone(i){return i>=P.len1&&!P.E[i];}
 function diagnose(k,v){
   if(P.tool==="sub")return diagSub(k,v);
   if(P.tool==="long")return diagLong(k,v);
+  if(P.tool==="div")return diagDiv(k,v);
   var kind=k.charAt(0),i=+k.slice(1),n=P.n,d=v===""?null:+v;
   if(kind==="a"&&i===n){
     if(P.exp[k]==="")return{slip:"ghostCarry",msg:"Nothing was carried out of the last column, so this box stays empty. Rub it out."};
@@ -648,6 +667,7 @@ function prompt(){
   var k=sel;if(!k)return;
   if(P.tool==="sub"){say(promptSub(k));return;}
   if(P.tool==="long"){say(promptLong(k));return;}
+  if(P.tool==="div"){say(promptDiv(k));return;}
   var kind=k.charAt(0),i=+k.slice(1);
   if(kind==="c"){say("That column made more than 9. Write the carry in the small box.");return;}
   if(i===P.n){say("One carry is left over. It goes straight into the answer.");return;}
@@ -659,6 +679,98 @@ function prompt(){
 function hasInk(k){return ink[k]&&ink[k].length;}
 function inner(k){return hasInk(k)?"":(vals[k]||"");}
 function rd(k){return hasInk(k)&&wasRead[k]&&vals[k]?'<span class="rd">'+vals[k]+'</span>':"";}
+/* Short division ("bus stop"), always exact. Worked from the left. Column j holds dividend digit A[j] (ones-first).
+   a{j} = answer digit above A[j] (blank for leading columns, a 0 is accepted there);
+   c{j} = small box in front of A[j] for the remainder carried from the column to its left. */
+function genDiv(level){
+  var n=level+1,lo=Math.pow(10,n-1),hi=Math.pow(10,n)-1,p,tries=0,j;
+  do{
+    var d=ri(2,9),q=ri(Math.ceil(lo/d),Math.floor(hi/d)),x=q*d;
+    p={tool:"div",n:n,d:d,q:q,x:x,A:digits(x,n),Q:[],R:[],CUR:[],RIN:[],lead:[]};
+    var rem=0,carries=0,lead=true;
+    for(j=n-1;j>=0;j--){
+      p.RIN[j]=rem;var cur=rem*10+p.A[j];p.CUR[j]=cur;p.Q[j]=Math.floor(cur/d);rem=cur%d;p.R[j]=rem;
+      if(p.Q[j])lead=false;p.lead[j]=lead;
+      if(j>0&&rem)carries++;
+    }
+    tries++;
+  }while((carries<(level>=3?2:1)||p.lead[0])&&tries<500);
+  p.exp={};p.steps=[];p.order=[];
+  for(j=n-1;j>=0;j--){
+    p.exp["a"+j]=p.lead[j]?"":String(p.Q[j]);
+    if(j>0)p.exp["c"+(j-1)]=p.R[j]?String(p.R[j]):"";
+    if(!p.lead[j])p.steps.push("a"+j);
+    if(j>0&&p.R[j])p.steps.push("c"+(j-1));
+    p.order.push("a"+j);if(j>0)p.order.push("c"+(j-1));
+  }
+  return p;
+}
+function divHTML(){
+  var n=P.n,h='<div class="cell"></div>',j;
+  function hl(id){return demo&&demoHL[id]?" hl":"";}
+  function st(k){return(sel===k?" sel":"")+(status[k]?" "+status[k]:"")+(shakeKey===k?" shake":"");}
+  for(j=n-1;j>=0;j--)h+='<div class="cell ans nol'+hl("a"+j)+st("a"+j)+'" data-k="a'+j+'">'+inner("a"+j)+rd("a"+j)+"</div>";
+  h+='<div class="cell dvs'+hl("D")+'">'+P.d+"</div>";
+  for(j=n-1;j>=0;j--){
+    h+='<div class="cell top divd'+(j===n-1?" first":"")+hl("A"+j)+'">'+P.A[j];
+    if(j<=n-2)h+='<span class="tbox'+st("c"+j)+'" data-k="c'+j+'">'+inner("c"+j)+"</span>";
+    h+="</div>";
+  }
+  return h;
+}
+function diagDiv(k,v){
+  var kind=k.charAt(0),j=+k.slice(1),d=P.d,dv=v===""?null:+v;
+  if(kind==="c"){
+    var c=P.CUR[j+1],q=P.Q[j+1],r=P.R[j+1];
+    if(P.exp[k]==="")return{slip:"ghostCarry",msg:q+" × "+d+" = "+c+" exactly, so nothing is left over. Rub it out."};
+    if(q===0)return{slip:"remainder",msg:d+" doesn't go into "+c+", so the whole "+c+" is carried. Write a small "+c+" in front of the "+P.A[j]+"."};
+    return{slip:"remainder",msg:q+" × "+d+" = "+q*d+". "+c+" take away "+q*d+" leaves "+r+". Write the "+r+" in front of the next digit."};
+  }
+  var cur=P.CUR[j],qd=P.Q[j],rin=P.RIN[j];
+  if(P.exp[k]==="")return{slip:"leading",msg:P.A[j]+" ÷ "+d+" doesn't go, because "+d+" is bigger than "+P.A[j]+". Leave this box blank and carry the "+P.A[j]+"."};
+  if(dv===null)return{slip:"empty",msg:"This box is still empty. How many "+d+"s go into "+cur+"?"};
+  if(rin&&dv===Math.floor(P.A[j]/d)&&dv!==qd)return{slip:"forgotCarry",msg:"You divided just the "+P.A[j]+". The small "+rin+" in front makes it "+cur+". How many "+d+"s go into "+cur+"?"};
+  if(dv*d>cur)return{slip:"overshoot",msg:dv+" × "+d+" = "+dv*d+", which is more than "+cur+". Try a smaller number."};
+  if((dv+1)*d<=cur)return{slip:"undershoot",msg:dv+" × "+d+" = "+dv*d+", but there is room for another "+d+" in "+cur+". Try a bigger number."};
+  return{slip:"fact",msg:"Have another go: how many "+d+"s go into "+cur+"?"};
+}
+function promptDiv(k){
+  var kind=k.charAt(0),j=+k.slice(1),d=P.d,n=P.n;
+  if(kind==="c"){
+    var c=P.CUR[j+1],q=P.Q[j+1],r=P.R[j+1];
+    if(q===0)return(j+1===n-1?"Start on the left: ":"")+P.A[j+1]+" ÷ "+d+" doesn't go, because "+d+" is bigger than "+P.A[j+1]+". Leave the top blank and carry the "+c+": write a small "+c+" in front of the "+P.A[j]+".";
+    return q+" × "+d+" = "+q*d+", so "+r+" is left over. Write a small "+r+" in front of the "+P.A[j]+".";
+  }
+  var cur=P.CUR[j],rin=P.RIN[j];
+  return(j===n-1?"Start on the left: ":"Next: ")+(rin?"the small "+rin+" makes "+cur+". ":"")+"How many "+d+"s go into "+cur+"?";
+}
+function divStage(i){
+  var n=P.n,j=n-1-i,d=P.d,A=P.A,cur=P.CUR[j],q=P.Q[j],r=P.R[j],rin=P.RIN[j];
+  var lead=(j===n-1?"Start on the left: ":"Next: "),text,why;
+  if(P.lead[j]){
+    text=lead+A[j]+" ÷ "+d+" doesn't go, because "+d+" is bigger than "+A[j]+". Leave the top blank and carry the "+A[j]+" to the next digit.";
+    why="<h3>Too small to divide</h3>"+'<div class="eq">'+A[j]+" ÷ "+d+"</div><p>"+d+" doesn't fit into "+A[j]+", so nothing goes on top. The "+A[j]+" isn't lost: it is carried, so the next number to divide is "+P.CUR[j-1]+".</p>";
+  }else{
+    text=lead+(rin?"the small "+rin+" makes "+cur+". ":"")+"How many "+d+"s go into "+cur+"? "+q+", because "+q+" × "+d+" = "+q*d+"."+(r?" That leaves "+r+", so write a small "+r+" in front of the next digit.":j>0?" Nothing is left over.":"");
+    why="<h3>Dividing "+cur+" by "+d+"</h3>"+'<div class="eq">'+q+" × "+d+" = "+q*d+"</div>"
+      +'<div class="split"><div><b>'+q+"</b>goes on top</div>"+(r?'<div class="up"><b>'+r+"</b>left over, carried to the next digit</div>":"")+"</div>"
+      +"<p>"+q+" is the most "+d+"s that fit in "+cur+". One more would be "+(q+1)*d+", which is too many."+(r?" "+cur+" − "+q*d+" = "+r+" is left over.":"")+"</p>";
+  }
+  var hl=["D","A"+j,"a"+j];if(j<=n-2)hl.push("c"+j);
+  return{text:text,why:why,hl:hl};
+}
+function applyDemoDiv(){
+  var n=P.n,i=demo.i,s,j;
+  vals={};status={};ink={};wasRead={};sel=null;demoHL={};
+  for(s=0;s<=Math.min(i,n-1);s++){
+    j=n-1-s;
+    if(P.exp["a"+j]){vals["a"+j]=P.exp["a"+j];status["a"+j]="ok";}
+    if(j>0&&P.exp["c"+(j-1)]){vals["c"+(j-1)]=P.exp["c"+(j-1)];status["c"+(j-1)]="ok";}
+  }
+  if(i<n){var g=divStage(i);demoCol=i;g.hl.forEach(function(id){demoHL[id]=1;});say(g.text);$("why").innerHTML=g.why;}
+  else{demoCol=-1;done=true;say("So "+P.x+" ÷ "+P.d+" = "+P.q+". Check: "+P.q+" × "+P.d+" = "+P.x+". Now try the next one yourself.","good");}
+  render();
+}
 function longHTML(){
   var n=P.n,h="",col;
   function hl(id){return demo&&demoHL[id]?" hl":"";}
@@ -688,6 +800,7 @@ function longHTML(){
 function render(){
   var n=P.n,h="",col,ncols=n+1;
   if(P.tool==="long"){h=longHTML();ncols=n+3;}
+  else if(P.tool==="div"){h=divHTML();ncols=n+1;}
   else{
   function carryRow(){
     var r="";
@@ -773,7 +886,7 @@ function renderChrome(){
   $("c-above").setAttribute("aria-pressed",S.carryPos==="above");
   $("c-below").setAttribute("aria-pressed",S.carryPos==="below");
   $("run").textContent=t.run?t.run+" in a row with no slips":"";
-  $("c-label").hidden=$("c-seg").hidden=tool==="sub"||tool==="long";
+  $("c-label").hidden=$("c-seg").hidden=tool==="sub"||tool==="long"||tool==="div";
   setTip();
 }
 function setTip(){
@@ -896,7 +1009,7 @@ function judge(k,d){
   if(done||status[k]==="ok")return;
   vals[k]=d;
   if(S.mode==="coach"){
-    if(d===P.exp[k]){
+    if(d===P.exp[k]||(P.tool==="div"&&P.exp[k]===""&&d==="0"&&k.charAt(0)==="a")){
       status[k]="ok";lastJ=null;advance();
       if(complete()){finish();}else prompt();
     }else{
@@ -920,7 +1033,7 @@ function check(){
   if(!firstBad){finish();render();return;}
   mistakes++;shakeKey=firstBad;
   var g=diagnose(firstBad,vals[firstBad]||"");noteSlip(g.slip,1);
-  say((P.tool==="long"?"Nearly. Start with the first red box, working down the rows. ":"Nearly. Start with the red furthest to the right. ")+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
+  say((P.tool==="long"?"Nearly. Start with the first red box, working down the rows. ":P.tool==="div"?"Nearly. Start with the red furthest to the left. ":"Nearly. Start with the red furthest to the right. ")+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
 }
 function finish(){
   done=true;sel=null;lastJ=null;
@@ -1077,6 +1190,7 @@ function applyDemoLong(){
 }
 function applyDemo(){
   if(P.tool==="long"){applyDemoLong();return;}
+  if(P.tool==="div"){applyDemoDiv();return;}
   var n=P.n,i=demo.i,j;
   vals={};status={};ink={};wasRead={};sel=null;
   for(j=0;j<Math.min(i+1,n);j++){
@@ -1111,6 +1225,7 @@ var BADGES=[
   {id:"sub",n:"Exchange Enchantment",d:"Column subtraction with no slips",g:"−",c:"#c0418a",t:function(){return S.tools.sub.clean>=1;}},
   {id:"mul",n:"Multiplying Mixture",d:"Short multiplication with no slips",g:"×",c:"#1f9a7a",t:function(){return S.tools.mul.clean>=1;}},
   {id:"long",n:"Long-Row Ritual",d:"Long multiplication with no slips",g:"××",c:"#b9741c",t:function(){return S.tools.long.clean>=1;}},
+  {id:"div",n:"Sharing Spell",d:"Short division with no slips",g:"÷",c:"#6a4fd1",t:function(){return S.tools.div.clean>=1;}},
   {id:"hat",n:"Hat-trick",d:"3 in a row with no slips",g:"3",c:"#8a4fe0",t:function(R){return R.bestRun>=3;}},
   {id:"ten",n:"Unbreakable",d:"10 in a row with no slips",g:"10",c:"#c8418c",t:function(R){return R.bestRun>=10;}},
   {id:"top",n:"Top of the Tower",d:"Reach level 3 in any spellbook",g:"▲",c:"#d8762a",t:function(){return KEYS.some(function(k){return S.tools[k].level>=3;});}},
@@ -1119,7 +1234,7 @@ var BADGES=[
   {id:"q25",n:"Spellbook Scholar",d:"Finish 25 questions",g:"25",c:"#4d6fe0",t:function(R){return R.done>=25;}},
   {id:"q100",n:"Hundred Spells",d:"Finish 100 questions",g:"100",c:"#c9971a",t:function(R){return R.done>=100;}},
   {id:"learn",n:"Studious Spark",d:"Finish a Teach me lesson",g:"✎",c:"#8a4fe0",t:function(R){return Object.keys(R.lessons).length>=1;}},
-  {id:"learn4",n:"Master of Methods",d:"Finish all four Teach me lessons",g:"✓",c:"#c9971a",t:function(R){return Object.keys(R.lessons).length>=4;}}
+  {id:"learn4",n:"Master of Methods",d:"Finish all five Teach me lessons",g:"✓",c:"#c9971a",t:function(R){return Object.keys(R.lessons).length>=5;}}
 ];
 function blankR(){return{points:0,done:0,run:0,bestRun:0,day:"",streak:0,bestStreak:0,badges:{},lessons:{},name:"",nameAsked:false,ranks:null};}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -1212,7 +1327,7 @@ function ms(rows){
     for(var i=r.c.length;i<w;i++)h+='<span class="'+base+'"></span>';
     r.c.forEach(function(t){
       var cls=base,small="";
-      while(t&&"*!/#".indexOf(t.charAt(0))>=0){cls+={"*":" hl","!":" new","/":" st","#":" lab"}[t.charAt(0)];t=t.slice(1);}
+      while(t&&"*!/#_[".indexOf(t.charAt(0))>=0){cls+={"*":" hl","!":" new","/":" st","#":" lab","_":" ov","[":" bl"}[t.charAt(0)];t=t.slice(1);}
       if(t.indexOf("^")>0){small='<i class="t1">'+t.split("^")[0]+"</i>";t=t.split("^")[1];}
       h+='<span class="'+cls+'">'+t+small+"</span>";
     });
@@ -1270,6 +1385,16 @@ long:{title:"Long multiplication",steps:[
   {h:"Add the rows",t:"Now use column addition: 204 + 680. 4 + 0 = 4, 0 + 8 = 8 and 2 + 6 = 8. The answer is 884.",p:ms([Rw(["","","3","4"]),Rw(["×","","2","6"]),Rw(["","*2","*0","*4"],{ln:1}),Rw(["+","*6","*8","*0"]),Rw(["","!8","!8","!4"],{ln:1})])},
   {h:"Check your answer",t:"34 is about 30 and 26 is about 30. 30 × 30 = 900, and 884 is close.",p:ms([Rw(["","","3","4"]),Rw(["×","","2","6"]),Rw(["","2","0","4"],{ln:1}),Rw(["+","6","8","0"]),Rw(["","8","8","4"],{ln:1})])+note("34 × 26 = 884","about 30 × 30 = 900 ✓")}
 ]}};
+LESSONS.div={title:"Short division",steps:[
+  {h:"Sharing in columns",t:"Short division shares a big number into equal groups, one digit at a time. Let's work out 292 ÷ 4. It's called the bus stop, because the number waits under a shelter.",p:ms([Rw(["","","",""]),Rw(["4","[_2","_9","_2"])])},
+  {h:"What it means",t:"292 ÷ 4 asks: if you share 292 into 4 equal groups, how many go in each group? It's the same as asking how many 4s fit into 292.",p:note("292 ÷ 4","share 292 into 4 equal groups")},
+  {h:"Start on the left",t:"Division starts on the left, not the right. The first digit is 2. 2 ÷ 4 doesn't go, because 4 is bigger than 2. So nothing goes on top.",p:ms([Rw(["","","",""]),Rw(["*4","[_*2","_9","_2"])])},
+  {h:"Carry the 2",t:"The 2 isn't lost. Carry it to the next digit: write a small 2 in front of the 9. Now it's 29.",p:ms([Rw(["","","",""]),Rw(["4","[_2","_2^9","_2"])])},
+  {h:"How many 4s in 29?",t:"Use your 4 times table. 4 × 7 = 28, and 4 × 8 = 32 is too many. So 7 goes on top. 29 − 28 leaves 1 over.",p:ms([Rw(["","","!7",""]),Rw(["*4","[_2","_*2^9","_2"])])+note("4 × 7 = 28","29 − 28 = 1 left over")},
+  {h:"Carry the 1",t:"Carry the 1 that's left over: write a small 1 in front of the last 2. Now it's 12.",p:ms([Rw(["","","7",""]),Rw(["4","[_2","_2^9","_1^2"])])},
+  {h:"How many 4s in 12?",t:"4 × 3 = 12 exactly, so 3 goes on top. Nothing is left over, so we're done: 292 ÷ 4 = 73.",p:ms([Rw(["","","7","!3"]),Rw(["*4","[_2","_2^9","_*1^2"])])},
+  {h:"Check your answer",t:"Multiply back: 73 × 4 = 292. That's the number we started with, so it's right!",p:ms([Rw(["","","7","3"]),Rw(["4","[_2","_2^9","_1^2"])])+note("292 ÷ 4 = 73","73 × 4 = 292 ✓")}
+]};
 var tTool=null,tStep=0,teachTry=null;
 function renderTeach(){
   var L=LESSONS[tTool],st=L.steps[tStep],last=tStep===L.steps.length-1,d="";
