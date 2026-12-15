@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a squared-paper exercise book. She writes on the paper with her Pencil; the coach talks above the sum. */
+:root{--bg:#e9f0f8;--paper:#fbfdff;--line:#cddff2;--ink:#1f3a6e;--soft:#5b6f92;--card:#ffffff;--accent:#f2a91c;--good:#1d8a5b;--bad:#d1432f;--goodbg:#e2f5ec;--badbg:#fde9e5;
+--display:"Fredoka","Trebuchet MS",sans-serif;--body:"Lexend","Segoe UI",sans-serif;--cell:clamp(56px,13vw,100px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1727;--paper:#17233a;--line:#2b3d60;--ink:#e6eefb;--soft:#9db0d0;--card:#1b2944;--accent:#f2a91c;--good:#4fc48f;--bad:#ff7b66;--goodbg:#143a2c;--badbg:#45201b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1727;--paper:#17233a;--line:#2b3d60;--ink:#e6eefb;--soft:#9db0d0;--card:#1b2944;--accent:#f2a91c;--good:#4fc48f;--bad:#ff7b66;--goodbg:#143a2c;--badbg:#45201b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.view{max-width:1040px;margin:0 auto;padding:20px 16px 32px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ TOOLKIT HOME ============ -->
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.top p{margin:4px 0 0;color:var(--soft)}
+.linkbtn{background:none;border:2px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--soft);text-decoration:none;font-size:15px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tool{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left;text-decoration:none;color:inherit}
+a.tool{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+a.tool:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.tool h2{font-size:23px}
+.tool .eg{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;line-height:1.25;align-self:flex-start;text-align:right}
+.tool .eg u{text-decoration:none;border-bottom:3px solid var(--ink);display:inline-block}
+.pips{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
+.pip{width:22px;height:10px;border-radius:5px;background:var(--line)}
+.pip.on{background:var(--accent)}
+.tool.locked{border-style:dashed;color:var(--soft)}
+.tool .go{font-family:var(--display);font-weight:600;font-size:18px}
+</style>
+<section class="view" id="v-home">
+  <div class="top">
+    <div>
+      <h1>Maths Toolkit</h1>
+      <p>Pick a tool, grab your Pencil, and write the working out just like on paper.</p>
+    </div>
+    <a class="linkbtn" href="#grown-ups">For grown-ups</a>
+  </div>
+  <div class="tools">
+    <a class="tool" href="#add">
+      <h2>Column addition</h2>
+      <div class="eg">  4 7
+<u>+ 3 8</u>
+  8 5</div>
+      <div class="pips" id="pips-add"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
+      <div id="stat-add">No questions yet</div>
+      <div class="go">Practise &rarr;</div>
+    </a>
+    <a class="tool" href="#mul">
+      <h2>Short multiplication</h2>
+      <div class="eg">  4 6
+<u>×   7</u>
+3 2 2</div>
+      <div class="pips" id="pips-mul"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
+      <div id="stat-mul">No questions yet</div>
+      <div class="go">Practise &rarr;</div>
+    </a>
+    <a class="tool" href="#sub">
+      <h2>Column subtraction</h2>
+      <div class="eg">  5 2
+<u>− 3 7</u>
+  1 5</div>
+      <div class="pips" id="pips-sub"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span>Level 1</span></div>
+      <div id="stat-sub">No questions yet</div>
+      <div class="go">Practise &rarr;</div>
+    </a>
+    <div class="tool locked">
+      <h2>Long multiplication</h2>
+      <p style="margin:0">Opens after short multiplication is solid.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRACTICE ============ -->
+<style>
+.pbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pbar h2{font-size:24px;margin-right:auto}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;padding:7px 15px;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sheet{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 16px;min-width:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.coach{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--accent);border-radius:14px;padding:12px 14px;min-height:64px;font-size:18px;margin-bottom:10px}
+.coach.bad{border-left-color:var(--bad);background:var(--badbg)}
+.coach.good{border-left-color:var(--good);background:var(--goodbg)}
+.sumwrap{overflow-x:auto;display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:8px 28px}
+.why{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:16px 18px;width:320px;max-width:100%;font-size:16px}
+.why h3{font-size:15px;font-family:var(--body);font-weight:600;color:var(--soft);margin-bottom:6px}
+.why .eq{font-family:var(--display);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.25}
+.why .eq em{font-style:normal;color:var(--good);font-size:.7em;vertical-align:.25em}
+.why .eq u{text-decoration:none;border-bottom:4px solid var(--accent)}
+.split{display:flex;gap:10px;margin:12px 0}
+.split div{flex:1;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3;border:3px solid var(--good)}
+.split .up{border-color:var(--accent)}
+.split b{display:block;font-family:var(--display);font-size:40px;line-height:1.1}
+.why p{margin:0;font-size:15px}
+.stage{position:relative;padding:26px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.stage.rubbing canvas{cursor:cell}
+.sum{display:grid;background:var(--paper);border-radius:8px}
+.cell{width:var(--cell);height:var(--cell);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:500;font-size:calc(var(--cell)*.62);font-variant-numeric:tabular-nums;color:var(--ink);position:relative}
+.cell.ans{border:2px dashed var(--line);border-top:4px solid var(--ink);border-radius:0 0 10px 10px;background:var(--card)}
+.cell.carry{height:calc(var(--cell)*.66)}
+.cell.carry .mini{width:60%;height:86%;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell)*.36);background:var(--card)}
+.cell.sel.ans,.cell.sel .mini{border-color:var(--accent);border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+.cell.ok.ans,.cell.ok .mini{border-color:var(--good);border-style:solid;color:var(--good)}
+.cell.bad.ans,.cell.bad .mini{border-color:var(--bad);border-style:solid;color:var(--bad);background:var(--badbg)}
+.cell.rule{border-top:4px solid var(--ink)}
+.cell.top{justify-content:flex-end;padding-right:12%}
+.cell.top.sel{box-shadow:inset 0 0 0 3px var(--accent);border-radius:10px}
+.cell.top.bad{background:var(--badbg)}
+.cell.top.struck::after{content:"";position:absolute;left:36%;right:4%;top:50%;border-top:4px solid var(--good);transform:rotate(-38deg)}
+.cell .tbox{position:absolute;left:3%;top:6%;width:34%;height:52%;border:2px dashed var(--line);border-radius:7px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell)*.3)}
+.cell .tbox.sel{border-color:var(--accent);border-style:solid;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.cell .tbox.ok{border-color:var(--good);border-style:solid;color:var(--good)}
+.cell .tbox.bad{border-color:var(--bad);border-style:solid;color:var(--bad);background:var(--badbg)}
+.cell.hl{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.cell .rd{position:absolute;right:4px;bottom:2px;font-family:var(--body);font-size:12px;font-weight:600;color:var(--soft);line-height:1}
+.cell.carry .rd{right:2px;bottom:0;font-size:10px}
+.cell.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.acts button{height:54px;padding:0 20px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-family:var(--display);font-size:19px;font-weight:500;box-shadow:0 4px 0 var(--ink)}
+.acts button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.acts button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.acts .act{background:var(--accent);color:#1f2a44}
+.acts .next{background:var(--good);border-color:var(--good);box-shadow:none;color:#fff;font-weight:600;margin-left:auto}
+.under{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:15px;color:var(--soft)}
+.under .seg{border-color:var(--soft)}
+.under .seg button{padding:5px 12px;font-size:14px}
+.under .seg button[aria-pressed="true"]{background:var(--soft)}
+.tip{font-size:15px;color:var(--soft);margin:10px 0 0}
+</style>
+<section class="view" id="v-practice" hidden>
+  <div class="pbar">
+    <a class="linkbtn" href="#home">&larr; Toolkit</a>
+    <h2 id="p-title">Column addition</h2>
+    <div class="pips" id="p-pips"></div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-coach" aria-pressed="true">Coach</button>
+      <button type="button" id="m-solo" aria-pressed="false">Solo</button>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="coach" id="coach" role="status" aria-live="polite"></div>
+    <div class="sumwrap"><div class="stage" id="stage"><div class="sum" id="sum"></div><canvas id="ink" aria-label="Writing area"></canvas></div><div class="why" id="why" hidden></div></div>
+    <div class="acts">
+      <button type="button" id="rub" aria-pressed="false">Rub out</button>
+      <button type="button" id="show">Show answer</button>
+      <button type="button" id="step" class="act" hidden>Next step &rarr;</button>
+      <button type="button" id="notmine" hidden>That's not what I wrote</button>
+      <button type="button" id="check" class="act" hidden>Check</button>
+      <button type="button" id="next" class="next" hidden>Next question &rarr;</button>
+    </div>
+    <p class="tip" id="tip">Write each digit in its box. To change one, press Rub out, then touch the box.</p>
+    <div class="under">
+      <span id="c-label">Carries go</span>
+      <div class="seg" id="c-seg" role="group" aria-label="Where carries go">
+        <button type="button" id="c-above" aria-pressed="true">above</button>
+        <button type="button" id="c-below" aria-pressed="false">below</button>
+      </div>
+      <span id="run"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GROWN-UPS ============ -->
+<style>
+.rep{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px}
+.rep .box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.rep h3{font-size:20px;margin-bottom:8px}
+.nums{display:flex;flex-wrap:wrap;gap:14px 18px;margin-bottom:10px}
+.nums div{font-size:14px;color:var(--soft)}
+.nums b{display:block;font-family:var(--display);font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.slips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.slips li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
+.slips span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.danger{background:none;border:2px solid var(--bad);color:var(--bad);border-radius:999px;padding:8px 16px;font-size:15px}
+.note{color:var(--soft);font-size:15px;max-width:65ch}
+</style>
+<section class="view" id="v-grown" hidden>
+  <div class="top">
+    <div>
+      <h1>For grown-ups</h1>
+      <p>What she has practised and where the slips are.</p>
+    </div>
+    <a class="linkbtn" href="#home">&larr; Toolkit</a>
+  </div>
+  <div class="rep" id="rep"></div>
+  <p class="note">Handwriting is read on the iPad itself, nothing is sent anywhere. The small grey number in the corner of a box shows what the app read. Once it has seen a Pencil, it ignores fingers and palms on the paper. Progress is saved in this browser on this device only.</p>
+  <button type="button" class="danger" id="reset">Reset all progress</button>
+</section>
+
+<script>
+var WEIGHTS=/*WEIGHTS*/;
+/*RECO*/
+(function(){
+"use strict";
+var KEY="mayaToolkit.v1";
+var PLACES=["ones","tens","hundreds","thousands","ten-thousands"];
+var KEYS=["add","sub","mul"];
+var TOOLS={add:{title:"Column addition",levels:["2-digit","3-digit","4-digit"]},
+           sub:{title:"Column subtraction",levels:["2-digit","3-digit","4-digit"]},
+           mul:{title:"Short multiplication",levels:["2-digit × 1","3-digit × 1","4-digit × 1"]}};
+var SLIPS={forgotCarry:"Forgetting to add the carry",swapped:"Mixing up which digit to write and which to carry",
+  fact:"Number fact slips",order:"Adding the carry before multiplying",lastCarry:"Missing the final carry",
+  ghostCarry:"Carrying when there is nothing to carry",carryValue:"Carrying the wrong number",empty:"Leaving a box empty",
+  flipped:"Taking the top digit from the bottom one",forgotBorrow:"Forgetting one was taken from a column",ghostBorrow:"Crossing out or exchanging when it isn't needed",
+  missedCross:"Not crossing out the digit she took from",newDigit:"Wrong or missing digit after crossing out",tenMark:"Wrong or missing small 1 for the exchanged ten"};
+
+function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank()}};}
+function blank(){return{level:1,run:0,messy:0,done:0,clean:0,slips:{}};}
+var S=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tools){S=o;KEYS.forEach(function(t){if(!S.tools[t])S.tools[t]=blank();});}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+var $=function(id){return document.getElementById(id);};
+var tool=null,P=null,vals={},status={},sel=null,mistakes=0,done=false,shakeKey=null;
+var ink={},wasRead={},readAt={},rects={},U=80,cur=null,pending=null,timer=null,lastJ=null,rubbing=false,penSeen=false;
+var demo=null,demoCol=-1;
+var cv=$("ink"),ctx=cv.getContext("2d");
+
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function digits(x,n){var d=[];for(var i=0;i<n;i++){d.push(x%10);x=Math.floor(x/10);}return d;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* ---------- question generator ---------- */
+function genSub(level){
+  var n=level+1,lo=Math.pow(10,n-1),hi=Math.pow(10,n)-1,want=level>=3?2:1,p,ok,tries=0,j;
+  do{
+    var x=ri(lo,hi),y=ri(lo,hi);if(x<y){var z=x;x=y;y=z;}
+    p={tool:"sub",n:n,A:digits(x,n),B:digits(y,n),C:[],T:[],E:[],recv:[],lend:[false]};
+    var count=0;ok=x>y;
+    for(j=0;j<n;j++){
+      var top=p.A[j]-(p.lend[j]?1:0),need=top<p.B[j];
+      if(need&&p.lend[j])ok=false;            /* no column that both gives and takes, for now */
+      p.recv.push(need);p.lend.push(need);if(need)count++;
+      p.E.push(top+(need?10:0));p.T.push(p.E[j]-p.B[j]);p.C.push(0);
+    }
+    p.C.push(0);
+    if(count<want||p.recv[n-1]||p.T[n-1]<1)ok=false;
+    tries++;
+  }while(!ok&&tries<5000);
+  p.exp={};p.steps=[];p.order=["x0"];
+  for(j=0;j<n;j++){
+    p.exp["a"+j]=String(p.T[j]);
+    p.exp["x"+j]=p.lend[j]?"X":"";
+    if(j>=1)p.exp["c"+j]=p.lend[j]?String(p.A[j]-1):"";
+    if(j<=n-2)p.exp["t"+j]=p.recv[j]?"1":"";
+    if(p.recv[j])p.steps.push("x"+(j+1),"c"+(j+1),"t"+j);
+    p.steps.push("a"+j);
+    if(j<=n-2)p.order.push("x"+(j+1),"c"+(j+1),"t"+j);
+    p.order.push("a"+j);
+  }
+  return p;
+}
+function gen(t,level){
+  if(t==="sub")return genSub(level);
+  var n=level+1,lo=Math.pow(10,n-1),hi=Math.pow(10,n)-1,p,tries=0;
+  var heavy=(S.tools[t].slips.forgotCarry||0)>=3;
+  var want=Math.min(n-1,(level>=3||heavy)?2:1);
+  do{
+    p={tool:t,n:n,A:digits(ri(lo,hi),n),C:[0],T:[]};
+    if(t==="add")p.B=digits(ri(lo,hi),n);else p.m=ri(2,9);
+    var carries=0;
+    for(var i=0;i<n;i++){
+      var tot=t==="add"?p.A[i]+p.B[i]+p.C[i]:p.A[i]*p.m+p.C[i];
+      p.T.push(tot);p.C.push(Math.floor(tot/10));if(tot>=10)carries++;
+    }
+    tries++;
+  }while(carries<want&&tries<200);
+  p.exp={};p.steps=[];
+  for(var j=0;j<n;j++){
+    p.exp["a"+j]=String(p.T[j]%10);
+    if(j>=1)p.exp["c"+j]=p.C[j]?String(p.C[j]):"";
+    p.steps.push("a"+j);
+    if(p.C[j+1]){p.steps.push(j<n-1?"c"+(j+1):"a"+n);}
+  }
+  p.exp["a"+n]=p.C[n]?String(p.C[n]):"";
+  p.order=["a0"];for(j=1;j<n;j++)p.order.push("c"+j,"a"+j);p.order.push("a"+n);
+  return p;
+}
+
+/* ---------- diagnosis: what kind of slip was it? ---------- */
+function sumText(i){
+  var c=P.C[i];
+  if(P.tool==="add")return P.A[i]+" + "+P.B[i]+(c?" + the carried "+c:"");
+  return P.A[i]+" × "+P.m+(c?", then add the carried "+c:"");
+}
+function unit(i,count){var p=PLACES[i];return count===1?p.slice(0,-1):p;}
+function diagSub(k,v){
+  var kind=k.charAt(0),j=+k.slice(1),A=P.A,B=P.B,d=v===""?null:+v;
+  if(kind==="x"){
+    if(P.exp[k]==="")return{slip:"ghostBorrow",msg:"You don't need to cross out the "+A[j]+". "+(j?"The column to its right can be done without taking a "+unit(j,1)+".":"The ones have nothing to give to.")+" Rub the line out."};
+    return{slip:"missedCross",msg:A[j-1]+" − "+B[j-1]+" can't be done, so take one "+unit(j,1)+": cross out the "+A[j]+"."};
+  }
+  if(kind==="c"){
+    if(P.exp[k]==="")return{slip:"ghostBorrow",msg:"The "+A[j]+" wasn't crossed out, so this box stays empty. Rub it out."};
+    if(d===null)return{slip:"newDigit",msg:"You crossed out the "+A[j]+". Write what is left in the small box above it."};
+    return{slip:"newDigit",msg:"You took one from the "+A[j]+". What is "+A[j]+" take away 1?"};
+  }
+  if(kind==="t"){
+    if(P.exp[k]==="")return{slip:"ghostBorrow",msg:"This column doesn't need an extra ten. Rub it out."};
+    if(d===null)return{slip:"tenMark",msg:"Write a small 1 in front of the "+A[j]+" to show it is "+(A[j]+10)+" now."};
+    return{slip:"tenMark",msg:"The small box takes a 1. It turns the "+A[j]+" into "+(A[j]+10)+"."};
+  }
+  var e=P.E[j],b=B[j];
+  if(d===null)return{slip:"empty",msg:"The "+PLACES[j]+" box is still empty. Work out "+e+" − "+b+"."};
+  if(P.recv[j]&&d===b-A[j])return{slip:"flipped",msg:"You did "+b+" − "+A[j]+". The top number always goes first: "+e+" − "+b+"."};
+  if(P.lend[j]&&d===A[j]-b)return{slip:"forgotBorrow",msg:"One was taken from the "+A[j]+", so it is "+e+" now. Work out "+e+" − "+b+"."};
+  return{slip:"fact",msg:"Have another go at the "+PLACES[j]+" column: "+e+" − "+b+"."};
+}
+function promptSub(k){
+  var kind=k.charAt(0),j=+k.slice(1),A=P.A,B=P.B;
+  if(kind==="x")return cap(PLACES[j-1])+(j===1?" first":" next")+": "+A[j-1]+" − "+B[j-1]+" can't be done, because "+A[j-1]+" is smaller than "+B[j-1]+". Take one "+unit(j,1)+" from next door: draw a line through the "+A[j]+".";
+  if(kind==="c")return "You took one from the "+A[j]+". Write what is left in the small box above it.";
+  if(kind==="t")return "The "+unit(j+1,1)+" you took is worth 10 "+PLACES[j]+". Write a small 1 in the box in front of the "+A[j]+" to make "+(A[j]+10)+".";
+  if(P.recv[j])return "Now "+P.E[j]+" − "+B[j]+".";
+  if(P.lend[j])return cap(PLACES[j])+" next: the "+A[j]+" is "+P.E[j]+" now. "+P.E[j]+" − "+B[j]+".";
+  return cap(PLACES[j])+(j===0?" first":" next")+": "+A[j]+" − "+B[j]+".";
+}
+function diagnose(k,v){
+  if(P.tool==="sub")return diagSub(k,v);
+  var kind=k.charAt(0),i=+k.slice(1),n=P.n,d=v===""?null:+v;
+  if(kind==="a"&&i===n){
+    if(P.exp[k]==="")return{slip:"ghostCarry",msg:"Nothing was carried out of the last column, so this box stays empty. Rub it out."};
+    return{slip:"lastCarry",msg:"There is a carry left over from the "+PLACES[n-1]+" column. It has nowhere else to go, so write it here."};
+  }
+  if(kind==="a"){
+    var a=P.A[i],b=P.tool==="add"?P.B[i]:P.m,c=P.C[i],tot=P.T[i],place=PLACES[i];
+    var base=P.tool==="add"?a+b:a*b;
+    if(d===null)return{slip:"empty",msg:"The "+place+" box is still empty. Work out "+sumText(i)+"."};
+    if(c>0&&d===base%10)return{slip:"forgotCarry",msg:(P.tool==="add"?a+" + "+b:a+" × "+b)+" is right, but you left out the carried "+c+". Add it on."};
+    if(P.tool==="mul"&&c>0&&d===((a+c)*b)%10)return{slip:"order",msg:"Multiply first, then add the carry: "+a+" × "+b+", and only then + "+c+"."};
+    if(tot>=10&&d===Math.floor(tot/10))return{slip:"swapped",msg:"That column makes "+tot+". The ones digit of "+tot+" goes in this box. The other digit is the carry."};
+    return{slip:"fact",msg:"Have another go at the "+place+" column: "+sumText(i)+"."};
+  }
+  var prev=P.T[i-1];
+  if(P.exp[k]==="")return{slip:"ghostCarry",msg:"The "+PLACES[i-1]+" column made "+prev+". That is less than 10, so there is nothing to carry. Rub it out."};
+  if(d===prev%10)return{slip:"swapped",msg:"The "+PLACES[i-1]+" column made "+prev+". You carry the tens digit of "+prev+", and the ones digit stays in the answer."};
+  return{slip:"carryValue",msg:"The "+PLACES[i-1]+" column made "+prev+". Which digit of "+prev+" gets carried?"};
+}
+function noteSlip(s,by){var t=S.tools[tool];t.slips[s]=Math.max(0,(t.slips[s]||0)+by);if(!t.slips[s])delete t.slips[s];save();}
+
+/* ---------- coach prompts ---------- */
+function say(msg,cls){var c=$("coach");c.textContent=msg;c.className="coach"+(cls?" "+cls:"");}
+function prompt(){
+  if(S.mode==="solo"){say("Work it through on your own, right to left. Press Check when you are done.");return;}
+  var k=sel;if(!k)return;
+  if(P.tool==="sub"){say(promptSub(k));return;}
+  var kind=k.charAt(0),i=+k.slice(1);
+  if(kind==="c"){say("That column made more than 9. Write the carry in the small box.");return;}
+  if(i===P.n){say("One carry is left over. It goes straight into the answer.");return;}
+  var lead=i===0?"Start with the ones":cap(PLACES[i])+" next";
+  say(lead+": "+sumText(i)+".");
+}
+
+/* ---------- drawing the sum and the ink ---------- */
+function hasInk(k){return ink[k]&&ink[k].length;}
+function render(){
+  var n=P.n,h="",col;
+  function inner(k){return hasInk(k)?"":(vals[k]||"");}
+  function rd(k){return hasInk(k)&&wasRead[k]&&vals[k]?'<span class="rd">'+vals[k]+'</span>':"";}
+  function carryRow(){
+    var r="";
+    for(col=n;col>=0;col--){
+      if(col>=1&&col<=n-1){
+        var k="c"+col,cls="cell carry"+(demoCol===col?" hl":"")+(sel===k?" sel":"")+(status[k]?" "+status[k]:"")+(shakeKey===k?" shake":"");
+        r+='<div class="'+cls+'" data-k="'+k+'"><span class="mini">'+inner(k)+'</span>'+rd(k)+'</div>';
+      }else r+='<div class="cell carry"></div>';
+    }
+    return r;
+  }
+  var sub=P.tool==="sub";
+  if(sub||S.carryPos==="above")h+=carryRow();
+  for(col=n;col>=0;col--){
+    if(!sub||col===n){h+='<div class="cell'+(demoCol===col?" hl":"")+'">'+(col<n?P.A[col]:"")+'</div>';continue;}
+    var xk="x"+col,tk="t"+col;
+    h+='<div class="cell top'+(demoCol===col?" hl":"")+(sel===xk?" sel":"")+(status[xk]==="bad"?" bad":"")+(vals[xk]==="X"&&!hasInk(xk)?" struck":"")+(shakeKey===xk?" shake":"")+'" data-k="'+xk+'">'+P.A[col]
+      +(col<=n-2?'<span class="tbox'+(sel===tk?" sel":"")+(status[tk]?" "+status[tk]:"")+'" data-k="'+tk+'">'+inner(tk)+'</span>':"")+'</div>';
+  }
+  for(col=n;col>=0;col--){
+    var t="";
+    if(col===n)t=P.tool==="add"?"+":sub?"−":"×";
+    else if(P.tool!=="mul")t=P.B[col];
+    else if(col===0)t=P.m;
+    h+='<div class="cell'+(demoCol===col&&t!==""?" hl":"")+'">'+t+'</div>';
+  }
+  for(col=n;col>=0;col--){
+    if(sub&&col===n){h+='<div class="cell rule"></div>';continue;}
+    var k="a"+col,cls="cell ans"+(demoCol===col?" hl":"")+(sel===k?" sel":"")+(status[k]?" "+status[k]:"")+(shakeKey===k?" shake":"");
+    h+='<div class="'+cls+'" data-k="'+k+'">'+inner(k)+rd(k)+'</div>';
+  }
+  if(!sub&&S.carryPos==="below")h+=carryRow();
+  var el=$("sum");el.style.gridTemplateColumns="repeat("+(n+1)+",var(--cell))";el.innerHTML=h;
+  shakeKey=null;
+  rects={};
+  var sr=$("stage").getBoundingClientRect();
+  el.querySelectorAll("[data-k]").forEach(function(c){var b=c.getBoundingClientRect();rects[c.dataset.k]={x:b.left-sr.left,y:b.top-sr.top,w:b.width,h:b.height};});
+  U=rects.a0?rects.a0.w:80;
+  var st=$("stage"),dpr=window.devicePixelRatio||1,w=st.clientWidth,hh=st.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(hh*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  st.classList.toggle("rubbing",rubbing);
+  draw();
+  $("next").hidden=!done;
+  $("check").hidden=done||!!demo||S.mode!=="solo";
+  $("notmine").hidden=!!demo||!(lastJ&&status[lastJ.k]==="bad");
+  $("rub").hidden=done||!!demo;
+  $("show").hidden=done||!!demo;
+  $("step").hidden=done||!demo;
+  $("why").hidden=!(demo&&demoCol>=0);
+  $("rub").setAttribute("aria-pressed",rubbing);
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function path(pts){
+  ctx.beginPath();
+  if(pts.length===1){ctx.arc(pts[0][0],pts[0][1],ctx.lineWidth/2,0,6.3);ctx.fillStyle=ctx.strokeStyle;ctx.fill();return;}
+  ctx.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.stroke();
+}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  var cols={"":css("--ink"),ok:css("--good"),bad:css("--bad")};
+  Object.keys(ink).forEach(function(k){
+    var r=rects[k];if(!r)return;
+    ctx.strokeStyle=cols[status[k]||""];
+    ctx.lineWidth=Math.max(2.5,U*(/[ct]/.test(k.charAt(0))?.04:.055));
+    ink[k].forEach(function(s){path(s.map(function(p){return[r.x+p[0]*U,r.y+p[1]*U];}));});
+  });
+  if(cur){ctx.strokeStyle=cols[""];ctx.lineWidth=Math.max(2.5,U*.05);path(cur);}
+}
+function renderChrome(){
+  var t=S.tools[tool];
+  $("p-title").textContent=TOOLS[tool].title;
+  $("p-pips").innerHTML=pips(t.level)+"<span>"+TOOLS[tool].levels[t.level-1]+"</span>";
+  $("m-coach").setAttribute("aria-pressed",S.mode==="coach");
+  $("m-solo").setAttribute("aria-pressed",S.mode==="solo");
+  $("c-above").setAttribute("aria-pressed",S.carryPos==="above");
+  $("c-below").setAttribute("aria-pressed",S.carryPos==="below");
+  $("run").textContent=t.run?t.run+" in a row with no slips":"";
+  $("c-label").hidden=$("c-seg").hidden=tool==="sub";
+  setTip();
+}
+function setTip(){
+  $("tip").textContent="Write each digit in its box"+(penSeen?" with your Pencil":"")+". "+(tool==="sub"?"To cross out a digit, draw a line through it. ":"")+"To change something, press Rub out, then touch it.";
+}
+function pips(level){var s="";for(var i=1;i<=3;i++)s+='<span class="pip'+(i<=level?" on":"")+'"></span>';return s;}
+
+/* ---------- writing with the Pencil ---------- */
+function pos(e){var r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+function cellAt(p,margin,boxesOnly){
+  var best=null,bd=1e9;
+  Object.keys(rects).forEach(function(k){
+    if(boxesOnly&&/[xt]/.test(k.charAt(0)))return;
+    var r=rects[k],m=margin*U;
+    if(p[0]<r.x-m||p[0]>r.x+r.w+m||p[1]<r.y-m||p[1]>r.y+r.h+m)return;
+    var dx=p[0]-(r.x+r.w/2),dy=p[1]-(r.y+r.h/2),d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=k;}
+  });
+  return best;
+}
+function clearCell(k){
+  ink[k]=[];vals[k]="";status[k]="";wasRead[k]=false;
+  if(lastJ&&lastJ.k===k)lastJ=null;
+  if(pending===k){pending=null;clearTimeout(timer);}
+}
+function arm(k,ms){pending=k;clearTimeout(timer);timer=setTimeout(function(){recognise(k);},ms);}
+cv.addEventListener("pointerdown",function(e){
+  if(done||!P||demo)return;
+  e.preventDefault();
+  if(e.pointerType==="pen"&&!penSeen){penSeen=true;setTip();}
+  var p=pos(e);
+  if(rubbing){
+    var k=cellAt(p,.1);
+    if(k&&status[k]!=="ok"){clearCell(k);rubbing=false;if(S.mode==="coach"){advance();prompt();}render();}
+    return;
+  }
+  if(penSeen&&e.pointerType==="touch")return;      /* palm or finger: ignore once a Pencil is in use */
+  clearTimeout(timer);
+  cur=[p];
+  try{cv.setPointerCapture(e.pointerId);}catch(x){}
+  draw();
+});
+cv.addEventListener("pointermove",function(e){
+  if(!cur)return;
+  e.preventDefault();
+  var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  if(!evs.length)evs=[e];
+  evs.forEach(function(ev){cur.push(pos(ev));});
+  draw();
+});
+function endStroke(){
+  if(!cur)return;
+  var s=cur;cur=null;
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  s.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  var k=null,ctr=[(x0+x1)/2,(y0+y1)/2];
+  if(P.tool==="sub"){
+    /* on a printed top digit: a long line is a crossing out, a small mark is the exchanged ten */
+    for(var j=0;j<P.n;j++){
+      var xr=rects["x"+j];
+      if(xr&&ctr[0]>=xr.x&&ctr[0]<=xr.x+xr.w&&ctr[1]>=xr.y&&ctr[1]<=xr.y+xr.h){
+        k=(x1-x0>=.3*U||y1-y0>=.62*U)?"x"+j:(rects["t"+j]?"t"+j:"-");break;
+      }
+    }
+  }
+  if(k==="-")k=null;else if(!k)k=cellAt(ctr,.3,true);
+  if(!k||status[k]==="ok"){if(pending)arm(pending,500);draw();return;}
+  if(k.charAt(0)==="x"){
+    if(pending)recognise(pending);
+    if(done){draw();return;}
+    var xr2=rects[k];clearCell(k);
+    ink[k]=[s.map(function(p){return[(p[0]-xr2.x)/U,(p[1]-xr2.y)/U];})];
+    judge(k,"X");return;
+  }
+  if(wasRead[k]){
+    if(Date.now()-(readAt[k]||0)<2000){
+      /* she was still finishing the digit: take back the early reading and read it again with this stroke */
+      if(lastJ&&lastJ.k===k){mistakes=Math.max(0,mistakes-1);noteSlip(lastJ.slip,-1);lastJ=null;}
+    }else{ink[k]=[];if(lastJ&&lastJ.k===k)lastJ=null;}
+    vals[k]="";status[k]="";wasRead[k]=false;
+  }
+  var r=rects[k];
+  if(!ink[k])ink[k]=[];
+  ink[k].push(s.map(function(p){return[(p[0]-r.x)/U,(p[1]-r.y)/U];}));
+  if(pending&&pending!==k)recognise(pending);
+  arm(k,850);
+  render();
+}
+cv.addEventListener("pointerup",endStroke);
+cv.addEventListener("pointercancel",endStroke);
+
+function recognise(k){
+  if(pending===k){pending=null;clearTimeout(timer);}
+  if(!hasInk(k)||wasRead[k]||done)return;
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  ink[k].forEach(function(s){s.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});});
+  var size=Math.max(x1-x0,y1-y0);
+  if(size<.07){ink[k]=[];render();return;}          /* a stray dot, not a digit */
+  var res=NET.read(ink[k]),e=P.exp[k],d;
+  if(!res){ink[k]=[];render();return;}
+  if(e!==""&&res.p[+e]>=.3)d=e;                      /* unclear writing gets the benefit of the doubt */
+  else if(res.best<.5){clearCell(k);say("I couldn't read that one. Write it again, nice and big.","bad");render();return;}
+  else d=String(res.d);
+  wasRead[k]=true;readAt[k]=Date.now();
+  judge(k,d);
+}
+
+/* ---------- marking ---------- */
+function newQ(){
+  P=gen(tool,S.tools[tool].level);vals={};status={};ink={};wasRead={};readAt={};lastJ=null;pending=null;clearTimeout(timer);cur=null;rubbing=false;
+  mistakes=0;done=false;demo=null;demoCol=-1;
+  sel=S.mode==="coach"?P.steps[0]:null;renderChrome();prompt();render();
+}
+function advance(){sel=null;if(S.mode!=="coach")return;for(var i=0;i<P.steps.length;i++){if(status[P.steps[i]]!=="ok"){sel=P.steps[i];break;}}}
+function complete(){return P.steps.every(function(k){return(P.tool!=="sub"&&k.charAt(0)!=="a")||status[k]==="ok";});}
+function judge(k,d){
+  if(done||status[k]==="ok")return;
+  vals[k]=d;
+  if(S.mode==="coach"){
+    if(d===P.exp[k]){
+      status[k]="ok";lastJ=null;advance();
+      if(complete()){finish();}else prompt();
+    }else{
+      status[k]="bad";shakeKey=k;mistakes++;
+      var g=diagnose(k,d);noteSlip(g.slip,1);lastJ={k:k,slip:g.slip};
+      say((k.charAt(0)==="x"?"":"I read that as "+d+". ")+g.msg,"bad");
+    }
+  }else{status[k]="";}
+  render();
+}
+function check(){
+  if(done)return;
+  if(pending)recognise(pending);
+  var firstBad=null;
+  P.order.forEach(function(k){
+    var v=vals[k]||"",e=P.exp[k],ok=v===e||(e===""&&v==="0");
+    if(P.tool!=="sub"&&k.charAt(0)==="c"&&v===""){status[k]="";return;}
+    status[k]=ok?(v?"ok":""):"bad";
+    if(!ok&&!firstBad)firstBad=k;
+  });
+  if(!firstBad){finish();render();return;}
+  mistakes++;shakeKey=firstBad;
+  var g=diagnose(firstBad,vals[firstBad]||"");noteSlip(g.slip,1);
+  say("Nearly. Start with the red furthest to the right. "+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
+}
+function finish(){
+  done=true;sel=null;lastJ=null;
+  var t=S.tools[tool],msg;
+  t.done++;
+  if(mistakes===0){t.clean++;t.run++;t.messy=0;msg="Spot on, first time.";}
+  else{t.run=0;t.messy++;msg="You got there. "+mistakes+(mistakes===1?" slip":" slips")+" fixed along the way.";}
+  if(t.run>=3&&t.level<3){t.level++;t.run=0;msg+=" Level up: "+TOOLS[tool].levels[t.level-1]+" sums next.";}
+  else if(t.messy>=3&&t.level>1){t.level--;t.messy=0;msg+=" Let's steady things with a few smaller sums.";}
+  save();say(msg,"good");
+  $("run").textContent=t.run?t.run+" in a row with no slips":"";
+}
+
+/* ---------- show answer: a worked example, one step per press ---------- */
+function num(d){return d.slice().reverse().join("");}
+function subText(j){
+  var A=P.A,B=P.B,e=P.E[j],lead=cap(PLACES[j])+(j===0?" first":" next")+": ";
+  if(P.recv[j])return lead+A[j]+" − "+B[j]+" can't be done, because "+A[j]+" is smaller than "+B[j]+". Take one "+unit(j+1,1)+" from the "+A[j+1]+": cross it out and write "+(A[j+1]-1)+". That "+unit(j+1,1)+" joins the "+A[j]+" to make "+e+". Now "+e+" − "+B[j]+" = "+P.T[j]+".";
+  if(P.lend[j])return lead+"the "+A[j]+" was crossed out, so it is "+e+" now. "+e+" − "+B[j]+" = "+P.T[j]+".";
+  return lead+A[j]+" − "+B[j]+" = "+P.T[j]+". "+A[j]+" is big enough, so nothing needs crossing out.";
+}
+function subWhy(j){
+  var A=P.A,B=P.B,e=P.E[j],place=PLACES[j];
+  var h="<h3>The "+place+" column</h3>"+'<div class="eq">'+e+" − "+B[j]+" = <u>"+P.T[j]+"</u></div>";
+  if(P.recv[j]){
+    var nu=unit(j+1,1),np=PLACES[j+1],left=A[j+1]-1;
+    h+='<div class="split"><div class="up"><b style="font-size:30px">'+A[j+1]+" → "+left+"</b>one "+nu+" taken from the "+np+" column</div>";
+    h+='<div><b style="font-size:30px">'+A[j]+" → "+e+"</b>the "+nu+" lands here as 10 "+place+"</div></div>";
+    return h+"<p>One "+nu+" is worth 10 "+place+". So "+A[j+1]+" "+unit(j+1,A[j+1])+" and "+A[j]+" "+unit(j,A[j])+" becomes "+left+" "+unit(j+1,left)+" and "+e+" "+place+". The number is still the same, just split differently, and now there is enough to take "+B[j]+" away.</p>";
+  }
+  if(P.lend[j])return h+"<p>One was taken from this column earlier, so the "+A[j]+" is "+e+" now. "+e+" is big enough to take "+B[j]+" away.</p>";
+  return h+"<p>"+A[j]+" is big enough to take "+B[j]+" away, so nothing needs crossing out.</p>";
+}
+function demoText(j){
+  if(P.tool==="sub")return subText(j);
+  var n=P.n,a=P.A[j],c=P.C[j],tot=P.T[j],out=P.C[j+1],add=P.tool==="add",b=add?P.B[j]:P.m;
+  var s=cap(PLACES[j])+(j===0?" first":" next")+": "+a+(add?" + ":" × ")+b+" = "+(add?a+b:a*b);
+  s+=c?", and the carried "+c+" makes "+tot+". ":". ";
+  if(!out)return s+"Write the "+tot+" in the "+PLACES[j]+" box.";
+  if(j<n-1)return s+tot+" is too big for one box. Write the "+(tot%10)+" and carry the "+out+" over to the "+PLACES[j+1]+" column.";
+  return s+"Write the "+(tot%10)+". There are no columns left, so the "+out+" goes at the front of the answer.";
+}
+function whyHTML(j){
+  if(P.tool==="sub")return subWhy(j);
+  var n=P.n,a=P.A[j],c=P.C[j],tot=P.T[j],out=P.C[j+1],d=tot%10,add=P.tool==="add",b=add?P.B[j]:P.m,place=PLACES[j];
+  var h="<h3>The "+place+" column</h3>";
+  if(add)h+='<div class="eq">'+a+" + "+b+(c?" + <em>"+c+"</em>":"")+" = <u>"+tot+"</u></div>";
+  else{
+    h+='<div class="eq">'+a+" × "+b+" = "+(c?a*b:"<u>"+tot+"</u>")+"</div>";
+    if(c)h+='<div class="eq">'+(a*b)+" + <em>"+c+"</em> = <u>"+tot+"</u></div>";
+  }
+  if(c)h+="<p>The small green "+c+" is the carry from the "+PLACES[j-1]+" column.</p>";
+  if(!out)return h+'<div class="split"><div><b>'+tot+"</b>"+tot+" "+unit(j,tot)+": goes in the "+place+" box</div></div><p>"+tot+" is one digit, so it fits in the box. Nothing to carry.</p>";
+  var last=j===n-1,nu=unit(j+1,out);
+  h+='<div class="split"><div class="up"><b>'+out+"</b>"+out+" "+nu+": "+(last?"goes at the front of the answer":"carried to the "+PLACES[j+1]+" column")+"</div>";
+  h+="<div><b>"+d+"</b>"+d+" "+unit(j,d)+": stays in the "+place+" box</div></div>";
+  h+="<p>"+tot+(j?" "+place:"")+" is the same as "+out+" "+nu+" and "+d+" "+unit(j,d)+". A box only holds one digit, so the "+d+" stays here and the "+out+" moves "+(last?"to the front, where the "+PLACES[j+1]+" go.":"to the "+PLACES[j+1]+" column, where "+PLACES[j+1]+" belong.")+"</p>";
+  return h;
+}
+function applyDemo(){
+  var n=P.n,i=demo.i,j;
+  vals={};status={};ink={};wasRead={};sel=null;
+  for(j=0;j<Math.min(i+1,n);j++){
+    vals["a"+j]=P.exp["a"+j];status["a"+j]="ok";
+    if(P.tool==="sub"&&P.recv[j])["x"+(j+1),"c"+(j+1),"t"+j].forEach(function(q){vals[q]=P.exp[q];status[q]="ok";});
+    if(P.C[j+1]){var k=j<n-1?"c"+(j+1):"a"+n;vals[k]=String(P.C[j+1]);status[k]="ok";}
+  }
+  if(i<n){demoCol=i;say(demoText(i));$("why").innerHTML=whyHTML(i);}
+  else{
+    demoCol=-1;done=true;
+    var ans=0;for(j=n-1;j>=0;j--)ans=ans*10+P.T[j]%10;ans+=P.C[n]*Math.pow(10,n);
+    say("So "+num(P.A)+(P.tool==="add"?" + "+num(P.B):P.tool==="sub"?" − "+num(P.B):" × "+P.m)+" = "+ans+". Now try the next one yourself.","good");
+  }
+  render();
+}
+$("show").addEventListener("click",function(){
+  if(done||demo||!P)return;
+  clearTimeout(timer);pending=null;cur=null;lastJ=null;rubbing=false;
+  var t=S.tools[tool];t.shown=(t.shown||0)+1;t.run=0;save();$("run").textContent="";
+  demo={i:0};applyDemo();
+});
+$("step").addEventListener("click",function(){if(!demo||done)return;demo.i++;applyDemo();});
+
+/* ---------- home and grown-ups ---------- */
+function renderHome(){
+  KEYS.forEach(function(k){
+    var t=S.tools[k];
+    $("pips-"+k).innerHTML=pips(t.level)+"<span>Level "+t.level+": "+TOOLS[k].levels[t.level-1]+"</span>";
+    $("stat-"+k).textContent=t.done?t.done+(t.done===1?" question done, ":" questions done, ")+t.clean+" with no slips":"No questions yet";
+  });
+}
+function renderGrown(){
+  var h="";
+  KEYS.forEach(function(k){
+    var t=S.tools[k],pct=t.done?Math.round(100*t.clean/t.done)+"%":"-";
+    h+='<div class="box"><h3>'+TOOLS[k].title+'</h3><div class="nums"><div><b>'+t.done+'</b>questions</div><div><b>'+pct+'</b>right first time</div><div><b>'+(t.shown||0)+'</b>answers shown</div><div><b>'+t.level+'</b>level of 3</div></div>';
+    var keys=Object.keys(t.slips).sort(function(a,b){return t.slips[b]-t.slips[a];});
+    if(!keys.length)h+='<p class="note" style="margin:0">No slips recorded yet.</p>';
+    else{h+='<ul class="slips">';keys.forEach(function(s){h+="<li><span>"+(SLIPS[s]||s)+"</span><span>"+t.slips[s]+"</span></li>";});h+="</ul>";}
+    h+="</div>";
+  });
+  $("rep").innerHTML=h;
+  var r=$("reset");r.textContent="Reset all progress";r.dataset.armed="";
+}
+
+/* ---------- routing and events ---------- */
+function route(){
+  var hsh=(location.hash||"#home").slice(1);
+  var practice=!!TOOLS[hsh];
+  $("v-home").hidden=practice||hsh==="grown-ups";
+  $("v-practice").hidden=!practice;
+  $("v-grown").hidden=hsh!=="grown-ups";
+  if(practice){if(tool!==hsh||!P||done){tool=hsh;newQ();}else render();}
+  else if(hsh==="grown-ups")renderGrown();
+  else renderHome();
+  window.scrollTo(0,0);
+}
+document.addEventListener("keydown",function(e){            /* keyboard fallback for a laptop */
+  if($("v-practice").hidden||!P||demo)return;
+  if(e.key==="x"&&sel&&sel.charAt(0)==="x"&&!done){ink[sel]=[];judge(sel,"X");}
+  else if(/^[0-9]$/.test(e.key)&&sel&&sel.charAt(0)!=="x"&&!done){ink[sel]=[];wasRead[sel]=false;judge(sel,e.key);}
+  else if(e.key==="Enter"){if(done)newQ();else if(S.mode==="solo")check();}
+});
+$("next").addEventListener("click",newQ);
+$("check").addEventListener("click",check);
+$("rub").addEventListener("click",function(){rubbing=!rubbing;render();});
+$("notmine").addEventListener("click",function(){
+  if(!lastJ)return;
+  var k=lastJ.k;mistakes=Math.max(0,mistakes-1);noteSlip(lastJ.slip,-1);clearCell(k);
+  advance();say("Sorry, my mistake. Write it again, nice and clear.");render();
+});
+function setMode(m){if(S.mode===m)return;S.mode=m;save();newQ();}
+$("m-coach").addEventListener("click",function(){setMode("coach");});
+$("m-solo").addEventListener("click",function(){setMode("solo");});
+function setCarry(p){S.carryPos=p;save();renderChrome();render();}
+$("c-above").addEventListener("click",function(){setCarry("above");});
+$("c-below").addEventListener("click",function(){setCarry("below");});
+$("reset").addEventListener("click",function(){
+  var r=$("reset");
+  if(!r.dataset.armed){r.dataset.armed="1";r.textContent="Tap again to wipe everything";return;}
+  var keep={carryPos:S.carryPos,mode:S.mode};S=fresh();S.carryPos=keep.carryPos;S.mode=keep.mode;save();P=null;renderGrown();
+});
+window.addEventListener("resize",function(){if(P&&!$("v-practice").hidden)render();});
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+</body>
+</html>

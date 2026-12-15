@@ -1,0 +1,7 @@
+HANDOVER.md
+CLAUDE.md
+__pycache__/
+*.pyc
+train/*.gz
+train/w.json
+train/test.json
