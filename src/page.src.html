@@ -218,6 +218,22 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="stat" id="stat-rem">No questions yet</div>
       <div class="acts2"><a class="btn goldbtn" href="#rem">Practise</a><a class="btn ghost" href="#teach-rem">Teach me</a></div>
     </div>
+    <div class="tool" style="--tc:#2f9e78">
+      <div class="sp">Spellbook VI</div>
+      <h2>Fractions of amounts</h2>
+      <div class="eg">¾ of 28 = 21</div>
+      <div class="pips" id="pips-frac"></div>
+      <div class="stat" id="stat-frac">No questions yet</div>
+      <div class="acts2"><a class="btn goldbtn" href="#frac">Practise</a><a class="btn ghost" href="#teach-frac">Teach me</a></div>
+    </div>
+    <div class="tool" style="--tc:#1f8fa8">
+      <div class="sp">Spellbook VII</div>
+      <h2>Decimal place value</h2>
+      <div class="eg">3.7 × 10 = 37</div>
+      <div class="pips" id="pips-dec"></div>
+      <div class="stat" id="stat-dec">No questions yet</div>
+      <div class="acts2"><a class="btn goldbtn" href="#dec">Practise</a><a class="btn ghost" href="#teach-dec">Teach me</a></div>
+    </div>
   </div>
 
   <div class="two">
@@ -376,6 +392,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .cell.divd.first{border-left:4px solid var(--ink);border-top-left-radius:16px}
 .cell.dvs{justify-content:flex-end;padding-right:14%}
 .cell.wide{width:auto;min-width:var(--cell);padding:0 10px}
+.cell.fq{width:auto;height:auto;padding:4px 10px 16px;justify-content:flex-start;gap:14px;font-size:calc(var(--cell)*.56)}
+.cell.fq .of{font-family:var(--body);font-style:italic;font-size:.55em;color:var(--soft)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.8em}
+.fr b{font-weight:500;padding:0 6px 2px;border-bottom:4px solid var(--ink)}
+.fr i{font-style:normal;padding-top:2px}
+.cell.flab{width:auto;padding:0 10px;font-family:var(--body);font-weight:600;color:var(--soft);font-size:15px}
+.cell.flab.op{font-family:var(--display);font-size:calc(var(--cell)*.42);color:var(--ink)}
+.cell.ghost{color:var(--soft)}
+.cell.dh{height:calc(var(--cell)*.5);font-family:var(--body);font-size:15px;font-weight:600;color:var(--soft);border-bottom:2px solid var(--line)}
+.cell.pt{width:18px;min-width:0;font-size:calc(var(--cell)*.7)}
+.stage.dec{--cell:clamp(44px,8vw,74px)}
+.dch{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dch th{font-size:13px;color:var(--soft);padding:2px 6px;border-bottom:2px solid var(--line)}
+.dch td{font-family:var(--display);font-size:24px;text-align:center;min-width:30px;height:34px;padding:0 4px}
+.dch td.lb{font-family:var(--body);font-size:14px;color:var(--soft);text-align:right;padding-right:8px}
+.dch td.rs{background:#f5c24226;border-radius:6px}
+.dch .pt{min-width:8px;padding:0}
+.dmove{font-family:var(--display);font-size:17px;color:var(--gold2);margin-top:6px}
 .cell.rlab{width:auto;padding:0 10px;font-family:var(--body);font-style:italic;font-weight:600;color:var(--soft);font-size:calc(var(--cell)*.45)}
 .ladder2{display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
 .ladder2 div{display:flex;justify-content:space-between;gap:12px;padding:3px 10px;border-radius:8px;font-size:16px}
@@ -483,7 +517,7 @@ var WEIGHTS=/*WEIGHTS*/;
 "use strict";
 var KEY="mayaToolkit.v1";
 var PLACES=["ones","tens","hundreds","thousands","ten-thousands","hundred-thousands"];
-var KEYS=["add","sub","mul","long","div","rem"];
+var KEYS=["add","sub","mul","long","div","rem","frac","dec"];
 var HIDDEN=["div"];                /* tools kept in the code but not offered for now */
 function shown(k){return HIDDEN.indexOf(k)<0;}
 var TOOLS={add:{title:"Column addition",levels:["2-digit","3-digit","4-digit"]},
@@ -491,7 +525,9 @@ var TOOLS={add:{title:"Column addition",levels:["2-digit","3-digit","4-digit"]},
            mul:{title:"Short multiplication",levels:["2-digit × 1","3-digit × 1","4-digit × 1"]},
            long:{title:"Long multiplication",levels:["2-digit × 2-digit","3-digit × 2-digit","4-digit × 2-digit"]},
            div:{title:"Short division",levels:["2-digit ÷ 1","3-digit ÷ 1","4-digit ÷ 1"]},
-           rem:{title:"Remainders",levels:["÷ 2 to 5","÷ 3 to 9","÷ up to 10, answers up to 12"]}};
+           rem:{title:"Remainders",levels:["÷ 2 to 5","÷ 3 to 9","÷ up to 10, answers up to 12"]},
+           frac:{title:"Fractions of amounts",levels:["1/2 to 1/10 of","like 3/4 of","bigger amounts"]},
+           dec:{title:"Decimal place value",levels:["× and ÷ 10","× and ÷ 100","× and ÷ 1000"]}};
 var SLIPS={forgotCarry:"Forgetting to add the carry",swapped:"Mixing up which digit to write and which to carry",
   fact:"Number fact slips",order:"Adding the carry before multiplying",lastCarry:"Missing the final carry",
   ghostCarry:"Carrying when there is nothing to carry",carryValue:"Carrying the wrong number",empty:"Leaving a box empty",
@@ -499,9 +535,11 @@ var SLIPS={forgotCarry:"Forgetting to add the carry",swapped:"Mixing up which di
   missedCross:"Not crossing out the digit she took from",newDigit:"Wrong or missing digit after crossing out",tenMark:"Wrong or missing small 1 for the exchanged ten",
   placeholder:"Forgetting the 0 at the start of the second row",oldCarry:"Using the first row's carries in the second row",
   overshoot:"Division: answer digit too big",undershoot:"Division: answer digit too small (room for one more)",remainder:"Division: carrying the wrong remainder",leading:"Division: writing a digit where it doesn't go",
-  tooMany:"Remainders: answer too big (it doesn't fit)",tooFew:"Remainders: answer too small (another group fits)",remSwap:"Remainders: mixing up the answer and the remainder",remTooBig:"Remainders: remainder bigger than the number divided by",remCount:"Remainders: working out what's left over"};
+  tooMany:"Remainders: answer too big (it doesn't fit)",tooFew:"Remainders: answer too small (another group fits)",remSwap:"Remainders: mixing up the answer and the remainder",remTooBig:"Remainders: remainder bigger than the number divided by",remCount:"Remainders: working out what's left over",
+  fracTop:"Fractions: dividing by the top number instead of the bottom",fracStop:"Fractions: stopping at one part (not multiplying by the top)",
+  decWay:"Decimals: moving digits the wrong way",decPlaces:"Decimals: moving digits the wrong number of places",decZero:"Decimals: missing a place-holder zero"};
 
-function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank(),long:blank(),div:blank(),rem:blank()},rewards:blankR()};}
+function fresh(){return{carryPos:"above",mode:"coach",tools:{add:blank(),sub:blank(),mul:blank(),long:blank(),div:blank(),rem:blank(),frac:blank(),dec:blank()},rewards:blankR()};}
 function blank(){return{level:1,run:0,messy:0,done:0,clean:0,slips:{}};}
 var S=fresh();
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tools){S=o;KEYS.forEach(function(t){if(!S.tools[t])S.tools[t]=blank();});}}}catch(e){}
@@ -591,6 +629,8 @@ function gen(t,level){
   if(t==="long")return genLong(level);
   if(t==="div")return genDiv(level);
   if(t==="rem")return genRem(level);
+  if(t==="frac")return genFrac(level);
+  if(t==="dec")return genDec(level);
   var n=level+1,lo=Math.pow(10,n-1),hi=Math.pow(10,n)-1,p,tries=0;
   var heavy=(S.tools[t].slips.forgotCarry||0)>=3;
   var want=Math.min(n-1,(level>=3||heavy)?2:1);
@@ -723,6 +763,8 @@ function diagnose(k,v){
   if(P.tool==="long")return diagLong(k,v);
   if(P.tool==="div")return diagDiv(k,v);
   if(P.tool==="rem")return diagRem(k,v);
+  if(P.tool==="frac")return diagFrac(k,v);
+  if(P.tool==="dec")return diagDec(k,v);
   var kind=k.charAt(0),i=+k.slice(1),n=P.n,d=v===""?null:+v;
   if(kind==="a"&&i===n){
     if(P.exp[k]==="")return{slip:"ghostCarry",msg:"Nothing was carried out of the last column, so this box stays empty. Rub it out."};
@@ -753,6 +795,8 @@ function prompt(){
   if(P.tool==="long"){say(promptLong(k));return;}
   if(P.tool==="div"){say(promptDiv(k));return;}
   if(P.tool==="rem"){say(promptRem(k));return;}
+  if(P.tool==="frac"){say(promptFrac(k));return;}
+  if(P.tool==="dec"){say(promptDec(k));return;}
   var kind=k.charAt(0),i=+k.slice(1);
   if(kind==="c"){say("That column made more than 9. Write the carry in the small box.");return;}
   if(i===P.n){say("One carry is left over. It goes straight into the answer.");return;}
@@ -881,6 +925,200 @@ function applyDemoRem(){
   else{demoCol=-1;done=true;say("So "+x+" ÷ "+d+" = "+q+" r "+R+". Check: "+q+" × "+d+" + "+R+" = "+x+". Now try the next one yourself.","good");}
   render();
 }
+/* ---------- Fractions of amounts: m/n of x ----------
+   Line 1: x ÷ n = one part, in boxes u1 u0 (left to right).
+   Line 2 (not for unit fractions): one part × m = answer, in boxes v2 v1 v0. */
+function genFrac(level){
+  var n,m,q;
+  if(level===1){n=[2,3,4,5,10][ri(0,4)];m=1;q=ri(2,10);}
+  else if(level===2){n=ri(3,6);m=Math.random()<.2?1:ri(2,n-1);q=ri(2,10);}
+  else{n=ri(3,10);m=ri(2,n-1);q=ri(3,12);}
+  function gcd(a,b){return b?gcd(b,a%b):a;}
+  while(m>1&&gcd(m,n)>1)m=ri(2,n-1);           /* simplest form only, like 2/3 not 4/6 */
+  var x=n*q,A=m*q,p={tool:"frac",n:1,fn:n,fm:m,q:q,x:x,ans:A,unit:m===1,big:level>=3,wrong:{},help:null};
+  p.exp={u1:q>=10?String(Math.floor(q/10)):"",u0:String(q%10)};
+  p.steps=(q>=10?["u1"]:[]).concat(["u0"]);p.order=["u1","u0"];
+  if(!p.unit){
+    p.exp.v2=A>=100?String(Math.floor(A/100)):"";
+    p.exp.v1=A>=10?String(Math.floor(A/10)%10):"";
+    p.exp.v0=String(A%10);
+    p.steps=p.steps.concat(A>=100?["v2"]:[],A>=10?["v1"]:[],["v0"]);
+    p.order=p.order.concat(p.big?["v2"]:[],["v1","v0"]);
+  }
+  return p;
+}
+function fracTxt(m,n){return m+"/"+n;}
+function fracPic(m,n){return'<span class="fr"><b>'+m+"</b><i>"+n+"</i></span>";}
+function fracHTML(){
+  function st(k){return(sel===k?" sel":"")+(status[k]?" "+status[k]:"")+(shakeKey===k?" shake":"")+(demo&&demoHL[k]?" hl":"");}
+  function box(k){return'<div class="cell ans nol'+st(k)+'" data-k="'+k+'">'+inner(k)+rd(k)+"</div>";}
+  function gap(){return'<div class="cell"></div>';}
+  var x=P.x,n=P.fn,m=P.fm,hl=function(c){return demo&&demoHL[c]?" hl":"";};
+  var h='<div class="cell fq'+hl("F")+'" style="grid-column:1/-1">'+fracPic(m,n)+'<span class="of">of</span>'+x+"</div>";
+  h+='<div class="cell wide'+hl("R1")+'">'+x+'</div><div class="cell'+hl("R1")+'">÷</div><div class="cell wide'+hl("R1")+'">'+n+'</div><div class="cell">=</div>';
+  if(P.big)h+=gap();
+  h+=box("u1")+box("u0")+'<div class="cell flab">'+(P.unit?"the answer":"one part")+"</div>";
+  if(!P.unit){
+    var partOk=status.u0==="ok"&&(P.exp.u1===""||status.u1==="ok");
+    h+='<div class="cell wide'+hl("R2")+(partOk?"":" ghost")+'">'+(partOk?P.q:"?")+'</div><div class="cell'+hl("R2")+'">×</div><div class="cell wide'+hl("R2")+'">'+m+'</div><div class="cell">=</div>';
+    if(P.big)h+=box("v2");
+    h+=box("v1")+box("v0")+'<div class="cell flab">'+m+" parts</div>";
+  }
+  return h;
+}
+/* a bar split into n equal parts; o.val labels each part, o.take shades m parts, o.one shades one part */
+function barSVG(n,m,o){
+  o=o||{};var w=Math.max(34,Math.min(64,Math.floor(400/n))),W=n*w+4,top=o.x!==undefined?30:4,H=top+44+(o.take?34:0);
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+" "+H+'" aria-hidden="true">',i,lab=o.val===undefined||o.val===null?"?":String(o.val),fs=lab.length>3?13:17;
+  if(o.x!==undefined)s+='<text x="'+W/2+'" y="15" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="600" fill="#2a1d55">'+o.x+'</text><path d="M3 26 V20 H'+(W-3)+' V26" fill="none" stroke="#6f6194" stroke-width="2"/>';
+  for(i=0;i<n;i++){
+    var on=(o.take&&i<m)||(o.one&&i===0);
+    s+='<rect x="'+(2+i*w)+'" y="'+top+'" width="'+w+'" height="40" fill="'+(on?"#f5c242":"#ece4fb")+'" stroke="#2a1d55" stroke-width="2"/>';
+    s+='<text x="'+(2+i*w+w/2)+'" y="'+(top+26)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="'+fs+'" fill="#2a1d55">'+lab+"</text>";
+  }
+  if(o.take){var tw=m*w,ty=top+46,tl=o.total===undefined||o.total===null?"?":o.total;
+    s+='<path d="M3 '+ty+" V"+(ty+6)+" H"+(tw+1)+" V"+ty+'" fill="none" stroke="#b37a08" stroke-width="2"/><text x="'+(2+tw/2)+'" y="'+(ty+24)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="17" font-weight="600" fill="#b37a08">'+m+" parts = "+tl+"</text>";}
+  return s+"</svg>";
+}
+function countTo(x,d){var l=[];for(var k=1;k*d<=x&&k<=13;k++)l.push(k*d);return l.join(", ");}
+function digAt(num,i){return Math.floor(num/Math.pow(10,i))%10;}
+function diagFrac(k,v){
+  var x=P.x,n=P.fn,m=P.fm,q=P.q,A=P.ans,reveal=(P.wrong[k]||1)>=2,dv=v===""?null:+v,row=k.charAt(0),i=+k.slice(1);
+  if(row==="u"){
+    var help=remHelp("Split "+x+" into "+n+" equal parts",x+" ÷ "+n+" = "+(reveal?q:"?"),barSVG(n,m,{x:x,val:reveal?q:null,one:true})+(q<=12?'<div style="margin-top:8px">'+ladderHTML(x,n,{gold:reveal})+"</div>":""));
+    if(dv===null)return{slip:"empty",msg:"This box is still empty. Work out "+x+" ÷ "+n+".",help:help};
+    if(P.exp[k]==="")return{slip:"fact",msg:"One part is less than 10, so this first box stays empty. Rub it out and use the next box.",help:help};
+    if(m>1&&x%m===0&&dv===digAt(x/m,i)&&dv!==digAt(q,i))return{slip:"fracTop",msg:"It looks like you divided by the top number, "+m+". Divide by the bottom number, "+n+": it says how many equal parts to split "+x+" into."+(reveal?" "+x+" ÷ "+n+" = "+q+".":""),help:help};
+    return{slip:"fact",msg:"Have another go at "+x+" ÷ "+n+". Count up in "+n+"s until you reach "+x+(reveal?": "+countTo(x,n)+". That's "+q+" of them, so one part is "+q+".":"."),help:help};
+  }
+  var help2=remHelp("Take "+m+" parts",q+" × "+m+" = "+(reveal?A:"?"),barSVG(n,m,{x:x,val:q,take:true,total:reveal?A:null}));
+  if(dv===null)return{slip:"empty",msg:"This box is still empty. One part is "+q+", so work out "+q+" × "+m+".",help:help2};
+  if(P.exp[k]==="")return{slip:"fact",msg:"The answer has fewer digits, so this box stays empty. Rub it out.",help:help2};
+  var firstV=P.steps.filter(function(s){return s.charAt(0)==="v";})[0];
+  if((dv===digAt(q,i)&&dv!==digAt(A,i))||(q<10&&dv===q&&k===firstV&&dv!==digAt(A,i)))return{slip:"fracStop",msg:q+" is just one part. "+fracTxt(m,n)+" means "+m+" parts, so multiply: "+q+" × "+m+(reveal?" = "+A+".":"."),help:help2};
+  return{slip:"fact",msg:"Have another go at "+q+" × "+m+"."+(reveal?" It's "+A+".":""),help:help2};
+}
+function promptFrac(k){
+  var x=P.x,n=P.fn,m=P.fm,q=P.q;
+  if(k==="u1")return(P.unit?fracTxt(1,n)+" of "+x+" means split "+x+" into "+n+" equal parts.":"First find one part: the bottom number is "+n+", so work out "+x+" ÷ "+n+".")+" This one is 10 or more, so write the tens digit first.";
+  if(k==="u0"){
+    if(P.exp.u1!=="")return"Now the ones digit.";
+    return P.unit?fracTxt(1,n)+" of "+x+" means split "+x+" into "+n+" equal parts. How big is one part? Work out "+x+" ÷ "+n+".":"First find one part. The bottom number is "+n+", so work out "+x+" ÷ "+n+".";
+  }
+  var first=P.steps.filter(function(s){return s.charAt(0)==="v";})[0];
+  if(k===first)return"One part is "+q+". The top number is "+m+", so take "+m+" parts: "+q+" × "+m+".";
+  return"Now the next digit of "+q+" × "+m+".";
+}
+function applyDemoFrac(){
+  var i=demo.i,x=P.x,n=P.fn,m=P.fm,q=P.q,A=P.ans;
+  vals={};status={};ink={};wasRead={};sel=null;demoHL={};
+  function put(k){if(P.exp[k]!==undefined&&P.exp[k]!==""){vals[k]=P.exp[k];status[k]="ok";}}
+  if(i>=1){put("u1");put("u0");}
+  if(i>=2){put("v2");put("v1");put("v0");}
+  var last=P.unit?2:3;
+  if(i===0){demoCol=0;demoHL.F=1;say(fracTxt(m,n)+" of "+x+". The bottom number, "+n+", says split "+x+" into "+n+" equal parts. The top number, "+m+", says how many of those parts to take.");$("why").innerHTML=remHelp(n+" equal parts","Each part is the same size.",barSVG(n,m,{x:x,one:m===1,take:m>1}));}
+  else if(i===1){demoCol=1;demoHL.R1=demoHL.u1=demoHL.u0=1;say("Find one part: divide by the bottom number. "+x+" ÷ "+n+" = "+q+". So one part is "+q+".");$("why").innerHTML=remHelp("One part",x+" ÷ "+n+" = "+q,barSVG(n,m,{x:x,val:q,one:true}));}
+  else if(i===2&&!P.unit){demoCol=2;demoHL.R2=demoHL.v2=demoHL.v1=demoHL.v0=1;say("Now take "+m+" parts: multiply by the top number. "+q+" × "+m+" = "+A+".");$("why").innerHTML=remHelp(m+" parts",q+" × "+m+" = "+A,barSVG(n,m,{x:x,val:q,take:true,total:A}));}
+  if(i>=last){demoCol=-1;done=true;say("So "+fracTxt(m,n)+" of "+x+" = "+A+". Divide by the bottom, times by the top. Now try the next one yourself.","good");}
+  render();
+}
+
+/* ---------- Decimal place value: × or ÷ by 10, 100, 1000 on a place-value chart ----------
+   Places run 3 (thousands) to -3 (thousandths). Answer box for place p is "a"+(p+3).
+   The child chooses where each digit goes, so no box is highlighted for her. */
+var DPL={"3":"thousands","2":"hundreds","1":"tens","0":"ones","-1":"tenths","-2":"hundredths","-3":"thousandths"};
+var DSH={"3":"Th","2":"H","1":"T","0":"O","-1":"t","-2":"h","-3":"th"};
+function dmap(M,e){var s=String(M),hi=e+s.length-1,o={hi:Math.max(hi,0),lo:Math.min(e,0),d:{}};for(var p=o.hi;p>=o.lo;p--){var j=hi-p;o.d[p]=j>=0&&j<s.length?+s.charAt(j):0;}return o;}
+function dtext(o){var t="";for(var p=o.hi;p>=o.lo;p--){if(p===-1)t+=".";t+=o.d[p];}return t;}
+function genDec(level){
+  var minP=level>=3?-3:-2,maxP=level>=3?3:2,p,tries=0,wantZero=level>=2&&Math.random()<.55;
+  do{
+    var k=level===1?1:level===2?(Math.random()<.7?2:1):[1,2,3,3][ri(0,3)],mul=Math.random()<.5;
+    var D=level===1?ri(1,2):level===2?ri(1,3):(Math.random()<.8?ri(2,3):1),M=ri(Math.pow(10,D-1),Math.pow(10,D)-1);
+    if(M%10===0)M+=ri(1,9);
+    var e=ri(minP,maxP),s=mul?k:-k,o=dmap(M,e),r=dmap(M,e+s);
+    var ok=o.hi<=maxP&&o.lo>=minP&&r.hi<=maxP&&r.lo>=minP&&(level>1||Math.max(o.hi,r.hi)<=1);
+    var zero=false;for(var z=r.hi;z>=r.lo;z--)if(r.d[z]===0)zero=true;
+    tries++;
+  }while((!ok||(wantZero&&!zero))&&tries<400);
+  p={tool:"dec",n:1,k:k,s:s,mul:mul,f:Math.pow(10,k),o:o,r:r,cols:[],exp:{},zeroOK:{},steps:[],order:[],wrong:{},help:null};
+  for(var c=maxP;c>=minP;c--)p.cols.push(c);
+  p.cols.forEach(function(c){
+    var key="a"+(c+3);
+    p.exp[key]=c<=r.hi&&c>=r.lo?String(r.d[c]):"";
+    if(c<0&&c<r.lo)p.zeroOK[key]=true;
+    p.order.push(key);
+  });
+  /* coach order: the non-zero digits from the biggest place down, then the zeros that hold places */
+  var moved=[],held=[];
+  for(var q=r.hi;q>=r.lo;q--)(r.d[q]!==0?moved:held).push("a"+(q+3));
+  p.steps=moved.concat(held);
+  return p;
+}
+/* the start place of the non-zero digit that lands in this box; zeros count as place holders */
+function decSrc(key){var c=+key.slice(1)-3,q=c-P.s;return q<=P.o.hi&&q>=P.o.lo&&P.o.d[q]!==0?q:null;}
+function decRule(){return P.mul?"× "+P.f+" makes the number "+P.f+" times bigger, so every digit moves "+P.k+" place"+(P.k>1?"s":"")+" to the LEFT.":"÷ "+P.f+" makes the number "+P.f+" times smaller, so every digit moves "+P.k+" place"+(P.k>1?"s":"")+" to the RIGHT.";}
+function decHTML(){
+  var cols=P.cols,o=P.o,hl=function(c){return demo&&demoHL[c]?" hl":"";};
+  function st(k){return(status[k]?" "+status[k]:"")+(shakeKey===k?" shake":"")+(demo&&demoHL[k]?" hl":"");}
+  var h='<div class="cell fq" style="grid-column:1/-1">'+dtext(o)+" "+(P.mul?"×":"÷")+" "+P.f+"</div>";
+  h+='<div class="cell flab"></div>';
+  cols.forEach(function(c){h+='<div class="cell dh">'+DSH[c]+"</div>";if(c===0)h+='<div class="cell pt"></div>';});
+  h+='<div class="cell flab'+hl("O")+'">'+dtext(o)+"</div>";
+  cols.forEach(function(c){h+='<div class="cell dg'+hl("o"+c)+hl("O")+'">'+(c<=o.hi&&c>=o.lo?o.d[c]:"")+"</div>";if(c===0)h+='<div class="cell pt">.</div>';});
+  h+='<div class="cell flab op">'+(P.mul?"×":"÷")+" "+P.f+"</div>";
+  cols.forEach(function(c){var k="a"+(c+3);h+='<div class="cell ans nol'+st(k)+'" data-k="'+k+'">'+inner(k)+rd(k)+"</div>";if(c===0)h+='<div class="cell pt">.</div>';});
+  return h;
+}
+/* a small chart for the help panel and the mistake card */
+function decChart(reveal){
+  var cols=P.cols,o=P.o,r=P.r,h='<table class="dch"><tr><th></th>';
+  cols.forEach(function(c){h+="<th>"+DSH[c]+"</th>"+(c===0?'<th class="pt"></th>':"");});
+  h+="</tr><tr><td class=\"lb\">"+dtext(o)+"</td>";
+  cols.forEach(function(c){h+="<td>"+(c<=o.hi&&c>=o.lo?o.d[c]:"")+"</td>"+(c===0?'<td class="pt">.</td>':"");});
+  h+="</tr><tr><td class=\"lb\">"+(P.mul?"×":"÷")+" "+P.f+"</td>";
+  cols.forEach(function(c){h+='<td class="rs">'+(reveal&&c<=r.hi&&c>=r.lo?r.d[c]:"")+"</td>"+(c===0?'<td class="pt">.</td>':"");});
+  return h+'</tr></table><div class="dmove">'+(P.mul?"← ":"")+P.k+" place"+(P.k>1?"s":"")+" "+(P.mul?"left":"right →")+"</div>";
+}
+function diagDec(k,v){
+  var c=+k.slice(1)-3,e=P.exp[k],reveal=(P.wrong[k]||1)>=2,o=P.o,s=P.s,dir=P.mul?"left":"right";
+  var help=remHelp("Every digit moves "+P.k+" place"+(P.k>1?"s":"")+" "+dir,decRule(),decChart(reveal));
+  var q=decSrc(k),srcTxt=q!==null?"the "+o.d[q]+" from the "+DPL[q]:"";
+  if(v===""){
+    if(e==="0")return{slip:"decZero",msg:"The "+DPL[c]+" place is between the digits and the decimal point, so it needs a 0 to hold the place.",help:help};
+    return{slip:"empty",msg:"A digit lands in the "+DPL[c]+" column. Which one?"+(reveal?" It's "+srcTxt+".":""),help:help};
+  }
+  /* which wrong move would have put her digit here? */
+  function digitIf(s2){var qq=c-s2;if(qq<=o.hi&&qq>=o.lo){var r2lo=Math.min(o.lo+s2,0),r2hi=Math.max(o.hi+s2,0);if(c<=r2hi&&c>=r2lo)return String(o.d[qq]);}return null;}
+  var rub=e===""?" Rub it out.":"";
+  if(digitIf(-s)===v&&v!==e)return{slip:"decWay",msg:(P.mul?"× makes a number bigger, so the digits move LEFT, not right.":"÷ makes a number smaller, so the digits move RIGHT, not left.")+" Every digit moves "+P.k+" place"+(P.k>1?"s":"")+"."+rub,help:help};
+  if(digitIf(0)===v&&v!==e)return{slip:"decPlaces",msg:"The digits have to move! "+decRule()+rub,help:help};
+  if((digitIf(s+1)===v||digitIf(s-1)===v)&&v!==e)return{slip:"decPlaces",msg:"Count the places carefully. "+P.f+" has "+P.k+" zero"+(P.k>1?"s":"")+", so every digit moves "+P.k+" place"+(P.k>1?"s":"")+" "+dir+", no more and no less."+rub,help:help};
+  if(e==="")return{slip:"decPlaces",msg:"No digit lands in the "+DPL[c]+" column, so it stays empty. Rub it out.",help:help};
+  if(e==="0")return{slip:"decZero",msg:"No digit moves into the "+DPL[c]+" column, but it's between the digits and the decimal point. Write a 0 to hold the place.",help:help};
+  return{slip:"decPlaces",msg:"Which digit lands in the "+DPL[c]+" column? "+decRule()+(reveal?" It's "+srcTxt+".":""),help:help};
+}
+function promptDec(k){
+  if(!k)return"";
+  var c=+k.slice(1)-3,q=decSrc(k),o=P.o,first=k===P.steps[0];
+  if(q===null)return"Now look for empty places between your digits and the decimal point. Fill each one with a 0.";
+  return(first?dtext(o)+" "+(P.mul?"×":"÷")+" "+P.f+". "+decRule()+" The decimal point stays still. Where does the "+o.d[q]+" from the "+DPL[q]+" go?":"Now move the "+o.d[q]+" from the "+DPL[q]+".");
+}
+function decStages(){var a=["rule"];P.steps.forEach(function(k){if(decSrc(k)!==null)a.push(k);});if(P.steps.some(function(k){return decSrc(k)===null;}))a.push("zero");a.push("end");return a;}
+function applyDemoDec(){
+  var sts=decStages(),i=Math.min(demo.i,sts.length-1),o=P.o,j;
+  vals={};status={};ink={};wasRead={};sel=null;demoHL={};
+  for(j=1;j<=i;j++){
+    if(sts[j]==="zero"||sts[j]==="end")P.steps.forEach(function(k){if(decSrc(k)===null){vals[k]="0";status[k]="ok";}});
+    else if(sts[j]!=="rule"){vals[sts[j]]=P.exp[sts[j]];status[sts[j]]="ok";}
+  }
+  var cur=sts[i];
+  if(cur==="rule"){demoCol=0;demoHL.O=1;say(dtext(o)+" "+(P.mul?"×":"÷")+" "+P.f+". "+decRule()+" The decimal point never moves.");$("why").innerHTML=remHelp("The rule",decRule(),decChart(false));}
+  else if(cur==="zero"){demoCol=1;P.steps.forEach(function(k){if(decSrc(k)===null)demoHL[k]=1;});say("Some places between the digits and the decimal point are empty. Fill them with 0 to hold the places, or the digits would slide back.");$("why").innerHTML=remHelp("Place-holder zeros","A 0 keeps every digit in its place.",decChart(true));}
+  else if(cur==="end"){demoCol=-1;done=true;say("So "+dtext(o)+" "+(P.mul?"×":"÷")+" "+P.f+" = "+dtext(P.r)+". The digits moved; the decimal point stayed still. Now try the next one yourself.","good");}
+  else{var c=+cur.slice(1)-3,q=decSrc(cur);demoCol=1;demoHL["o"+q]=1;demoHL[cur]=1;say("The "+o.d[q]+" was in the "+DPL[q]+". Move it "+P.k+" place"+(P.k>1?"s":"")+" "+(P.mul?"left":"right")+": it lands in the "+DPL[c]+".");$("why").innerHTML=remHelp("Moving the "+o.d[q],"From the "+DPL[q]+" to the "+DPL[c]+".",decChart(false));}
+  render();
+}
 function divHTML(){
   var n=P.n,h='<div class="cell"></div>',j;
   function hl(id){return demo&&demoHL[id]?" hl":"";}
@@ -978,6 +1216,8 @@ function render(){
   if(P.tool==="long"){h=longHTML();ncols=n+3;}
   else if(P.tool==="div"){h=divHTML();ncols=n+1;}
   else if(P.tool==="rem"){h=remHTML();ncols="auto var(--cell) auto var(--cell)"+(P.two?" var(--cell)":"")+" var(--cell) auto var(--cell)";}
+  else if(P.tool==="frac"){h=fracHTML();ncols="auto auto auto auto"+(P.big?" var(--cell)":"")+" var(--cell) var(--cell) auto";}
+  else if(P.tool==="dec"){h=decHTML();ncols="auto "+P.cols.map(function(c){return c===0?"var(--cell) 18px":"var(--cell)";}).join(" ");}
   else{
   function carryRow(){
     var r="";
@@ -1012,6 +1252,7 @@ function render(){
   if(!sub&&S.carryPos==="below")h+=carryRow();
   }
   $("stage").classList.toggle("long",P.tool==="long");
+  $("stage").classList.toggle("dec",P.tool==="dec");
   var el=$("sum");el.style.gridTemplateColumns=typeof ncols==="string"?ncols:"repeat("+ncols+",var(--cell))";el.innerHTML=h;
   shakeKey=null;
   rects={};
@@ -1068,7 +1309,7 @@ function renderChrome(){
   $("c-above").setAttribute("aria-pressed",S.carryPos==="above");
   $("c-below").setAttribute("aria-pressed",S.carryPos==="below");
   $("run").textContent=t.run?t.run+" in a row with no slips":"";
-  $("c-label").hidden=$("c-seg").hidden=tool==="sub"||tool==="long"||tool==="div"||tool==="rem";
+  $("c-label").hidden=$("c-seg").hidden=tool==="sub"||tool==="long"||tool==="div"||tool==="rem"||tool==="frac"||tool==="dec";
   setTip();
 }
 function setTip(){
@@ -1187,12 +1428,12 @@ function newQ(){
 function advance(){sel=null;if(S.mode!=="coach")return;for(var i=0;i<P.steps.length;i++){if(status[P.steps[i]]!=="ok"){sel=P.steps[i];break;}}}
 /* carries help her but are not marked as required, except the reduced digit in subtraction */
 function isCarry(k){return P.tool!=="sub"&&/[cde]/.test(k.charAt(0));}
-function complete(){return P.steps.every(function(k){return isCarry(k)||status[k]==="ok";});}
+function complete(){return P.steps.every(function(k){return isCarry(k)||status[k]==="ok";})&&!(P.tool==="dec"&&Object.keys(status).some(function(k){return status[k]==="bad";}));}
 function judge(k,d){
   if(done||status[k]==="ok")return;
   vals[k]=d;
   if(S.mode==="coach"){
-    if(d===P.exp[k]||((P.tool==="div"||P.tool==="rem")&&P.exp[k]===""&&d==="0"&&k.charAt(0)==="a")){
+    if(d===P.exp[k]||((P.tool==="div"||P.tool==="rem")&&P.exp[k]===""&&d==="0"&&k.charAt(0)==="a")||(P.zeroOK&&P.zeroOK[k]&&d==="0")){
       P.help=null;
       status[k]="ok";lastJ=null;advance();play("chime");petReact("hop");setTimeout(function(){sparkBox(k);},0);
       if(complete()){finish();}else prompt();
@@ -1212,7 +1453,7 @@ function check(){
   if(pending)recognise(pending);
   var firstBad=null;
   P.order.forEach(function(k){
-    var v=vals[k]||"",e=P.exp[k],ok=v===e||(e===""&&v==="0");
+    var v=vals[k]||"",e=P.exp[k],ok=v===e||(e===""&&v==="0"&&(P.tool!=="dec"||!!P.zeroOK[k]));
     if(isCarry(k)&&v===""){status[k]="";return;}
     status[k]=ok?(v?"ok":""):"bad";
     if(!ok&&!firstBad)firstBad=k;
@@ -1223,7 +1464,7 @@ function check(){
   var g=diagnose(firstBad,vals[firstBad]||"");noteSlip(g.slip,1);
   if(g.help){P.help=g.help;$("why").innerHTML=g.help;}
   (function(kk,vv,mm){setTimeout(function(){mistakeCard(kk,vv,mm);},450);})(firstBad,vals[firstBad]||"",g.msg);
-  say((P.tool==="long"?"Nearly. Start with the first red box, working down the rows. ":P.tool==="div"?"Nearly. Start with the red furthest to the left. ":P.tool==="rem"?"Nearly. ":"Nearly. Start with the red furthest to the right. ")+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
+  say((P.tool==="long"?"Nearly. Start with the first red box, working down the rows. ":P.tool==="div"?"Nearly. Start with the red furthest to the left. ":P.tool==="rem"||P.tool==="frac"||P.tool==="dec"?"Nearly. ":"Nearly. Start with the red furthest to the right. ")+g.msg+(P.tool==="sub"?"":" Write over a red box to change it."),"bad");render();
 }
 function finish(){
   done=true;sel=null;lastJ=null;
@@ -1383,6 +1624,8 @@ function applyDemo(){
   if(P.tool==="long"){applyDemoLong();return;}
   if(P.tool==="div"){applyDemoDiv();return;}
   if(P.tool==="rem"){applyDemoRem();return;}
+  if(P.tool==="frac"){applyDemoFrac();return;}
+  if(P.tool==="dec"){applyDemoDec();return;}
   var n=P.n,i=demo.i,j;
   vals={};status={};ink={};wasRead={};sel=null;
   for(j=0;j<Math.min(i+1,n);j++){
@@ -1419,6 +1662,8 @@ var BADGES=[
   {id:"long",n:"Long-Row Ritual",d:"Long multiplication with no slips",g:"××",c:"#b9741c",t:function(){return S.tools.long.clean>=1;}},
   {id:"div",tool:"div",n:"Sharing Spell",d:"Short division with no slips",g:"÷",c:"#6a4fd1",t:function(){return S.tools.div.clean>=1;}},
   {id:"rem",n:"Leftover Charm",d:"Remainders with no slips",g:"r",c:"#c0418a",t:function(){return S.tools.rem.clean>=1;}},
+  {id:"frac",n:"Slice of Magic",d:"Fractions of amounts with no slips",g:"¾",c:"#2f9e78",t:function(){return S.tools.frac.clean>=1;}},
+  {id:"dec",n:"Point Potion",d:"Decimal place value with no slips",g:".",c:"#1f8fa8",t:function(){return S.tools.dec.clean>=1;}},
   {id:"hat",n:"Hat-trick",d:"3 in a row with no slips",g:"3",c:"#8a4fe0",t:function(R){return R.bestRun>=3;}},
   {id:"ten",n:"Unbreakable",d:"10 in a row with no slips",g:"10",c:"#c8418c",t:function(R){return R.bestRun>=10;}},
   {id:"top",n:"Top of the Tower",d:"Reach level 3 in any spellbook",g:"▲",c:"#d8762a",t:function(){return KEYS.some(function(k){return S.tools[k].level>=3;});}},
@@ -1747,6 +1992,52 @@ LESSONS.rem={title:"Remainders",tries:3,steps:[
   {h:"Remainders in real life",t:"27 children go on a trip. A minibus holds 8. 27 ÷ 8 = 3 r 3: 3 full buses and 3 children left. Those 3 still need a seat, so you need 4 buses! In word problems, always think about what the remainder means.",p:note("27 ÷ 8 = 3 r 3","so 4 minibuses are needed")},
   {h:"Your recipe",t:"1. Count up the times table until you go past the number. 2. The biggest one that fits gives the answer. 3. Take it away to find what's left: that's the remainder. 4. Golden rule: the remainder must be smaller than what you divide by. 5. Check: multiply back and add the remainder.",p:note("23 ÷ 4 = 5 r 3","5 × 4 + 3 = 23 ✓")}
 ]};
+function decMS(o,r,f,newCls){
+  /* a lesson chart: header, start number, result; o and r are [places, digits] maps built by dmap */
+  var cols=[],hi=Math.max(o.hi,r.hi),lo=Math.min(o.lo,r.lo,-1),c;
+  for(c=Math.max(hi,1);c>=lo;c--)cols.push(c);
+  function row(m,mark){return cols.reduce(function(a,c){var v=c<=m.hi&&c>=m.lo?String(m.d[c]):"";a.push(v&&mark?mark+v:v);if(c===0)a.push(".");return a;},[]);}
+  var head=cols.reduce(function(a,c){a.push("#"+DSH[c]);if(c===0)a.push("");return a;},[]);
+  return ms([Rw(["#"].concat(head)),Rw(["#"+dtext(o)].concat(row(o))),Rw(["#"+f].concat(row(r,newCls||"!")))]);
+}
+function dm(x){var s=String(x),i=s.indexOf("."),M,e;if(i<0){M=+s;e=0;while(M%10===0&&M){M/=10;e++;}}else{M=+(s.slice(0,i)+s.slice(i+1));e=-(s.length-i-1);}return{M:M,e:e};}
+function decEx(x,s,f){var a=dm(x);return decMS(dmap(a.M,a.e),dmap(a.M,a.e+s),f);}
+LESSONS.frac={title:"Fractions of amounts",tries:3,steps:[
+  {h:"What's a fraction?",t:"A fraction is part of something that's been split into equal parts. This bar is split into 4 equal parts. One part is one quarter, written 1/4.",p:fig(barSVG(4,1,{val:"",one:true}),"1 of 4 equal parts = 1/4")},
+  {h:"The two numbers",t:"The bottom number says how many equal parts there are. The top number says how many of those parts you take. 3/4 means: split into 4 equal parts, and take 3 of them.",p:note(fracPic(3,4),"top: how many parts you take · bottom: how many equal parts")+fig(barSVG(4,3,{val:"",take:true,total:"3/4"}),"3 of 4 parts")},
+  {h:"A fraction of an amount",t:"What is 1/4 of 12? Share 12 into 4 equal parts. Each part has 3. So 1/4 of 12 = 3.",p:fig(dotsSVG(12,3),"12 shared into 4 equal parts of 3")+note("1/4 of 12 = 3")},
+  {h:"Divide by the bottom",t:"Sharing into equal parts is dividing! To find one part, divide the amount by the bottom number. 1/4 of 12 = 12 ÷ 4 = 3.",p:fig(barSVG(4,1,{x:12,val:3,one:true}),"12 ÷ 4 = 3 in each part")},
+  {h:"Example: 1/5 of 30",t:"The bottom number is 5, so split 30 into 5 equal parts: 30 ÷ 5 = 6. So 1/5 of 30 = 6.",p:fig(barSVG(5,1,{x:30,val:6,one:true}),"30 ÷ 5 = 6")},
+  {h:"Example: 1/3 of 21",t:"Split 21 into 3 equal parts: 21 ÷ 3 = 7. So 1/3 of 21 = 7.",p:fig(barSVG(3,1,{x:21,val:7,one:true}),"21 ÷ 3 = 7")},
+  {h:"More than one part: 3/4 of 12",t:"Now 3/4 of 12. First find one part: 12 ÷ 4 = 3. The top number is 3, so take 3 parts: 3 × 3 = 9. So 3/4 of 12 = 9.",p:fig(barSVG(4,3,{x:12,val:3,take:true,total:9}),"3 parts of 3 = 9")},
+  {h:"The recipe",t:"Divide by the bottom number to find one part. Then times by the top number to take that many parts. Divide by the bottom, times by the top!",p:note("÷ bottom, then × top","3/4 of 12: 12 ÷ 4 = 3, then 3 × 3 = 9")},
+  {h:"Example: 2/5 of 20",t:"Divide by the bottom: 20 ÷ 5 = 4. That's one part. Times by the top: 4 × 2 = 8. So 2/5 of 20 = 8.",p:fig(barSVG(5,2,{x:20,val:4,take:true,total:8}),"20 ÷ 5 = 4, then 4 × 2 = 8")},
+  {h:"Example: 3/8 of 40",t:"Divide by the bottom: 40 ÷ 8 = 5. Count up in 8s if you need to. Times by the top: 5 × 3 = 15. So 3/8 of 40 = 15.",p:fig(barSVG(8,3,{x:40,val:5,take:true,total:15}),"40 ÷ 8 = 5, then 5 × 3 = 15")},
+  {h:"How you'll write it",t:"In practice you write two lines. Line one finds one part. Line two takes the parts you need.",p:note("28 ÷ 4 = 7","one part")+note("7 × 3 = 21","3 parts, so 3/4 of 28 = 21")},
+  {h:"Careful: the wrong number",t:"For 3/4 of 28, someone works out 28 ÷ 3. But the 3 is how many parts you take, not how many parts there are! Divide by the bottom: 28 ÷ 4 = 7. Then 7 × 3 = 21.",p:note("3/4 of 28","÷ 4 first, not ÷ 3")},
+  {h:"Careful: don't stop at one part",t:"For 2/3 of 18, someone writes 6. But 18 ÷ 3 = 6 is only one third! You need two thirds: 6 × 2 = 12.",p:fig(barSVG(3,2,{x:18,val:6,take:true,total:12}),"one part is 6, two parts are 12")},
+  {h:"Does it make sense?",t:"A fraction like 3/4 is less than a whole, so the answer must be smaller than the amount. 3/4 of 28 = 21, and 21 is less than 28. ✓ If your answer is bigger, something has gone wrong.",p:note("3/4 of 28 = 21","21 is less than 28 ✓")},
+  {h:"In a word problem",t:"There are 30 children in a class. 2/5 of them have a pet. How many have a pet? 30 ÷ 5 = 6, then 6 × 2 = 12. So 12 children have a pet.",p:fig(barSVG(5,2,{x:30,val:6,take:true,total:12}),"2/5 of 30 = 12")},
+  {h:"Your recipe",t:"1. Divide the amount by the bottom number. That's one part. 2. Multiply by the top number. 3. Check: the answer should be smaller than the amount.",p:note("÷ bottom, × top","then check it's smaller")}
+]};
+LESSONS.dec={title:"Decimal place value",tries:3,steps:[
+  {h:"Place value",t:"Every digit's value depends on its place. In 345, the 3 is 3 hundreds, the 4 is 4 tens and the 5 is 5 ones. Each place is worth 10 times the place to its right.",p:ms([Rw(["#H","#T","#O"]),Rw(["3","4","5"])])+note("345 = 300 + 40 + 5")},
+  {h:"Smaller than one",t:"After the ones comes the decimal point. To its right are tenths. A tenth is one whole split into 10 equal parts. We write one tenth as 0.1.",p:fig(barSVG(10,1,{val:"",one:true}),"1 whole in 10 parts: one part is 0.1")},
+  {h:"Tenths and hundredths",t:"Split a tenth into 10 again and you get hundredths. One hundredth is written 0.01. Each place is still 10 times smaller than the one on its left.",p:note("0.1","one tenth")+note("0.01","one hundredth")},
+  {h:"Reading a decimal",t:"3.47 means 3 ones, 4 tenths and 7 hundredths. The decimal point sits between the ones and the tenths.",p:ms([Rw(["#O","","#t","#h"]),Rw(["3",".","4","7"])])},
+  {h:"× 10: digits move left",t:"Multiplying by 10 makes a number 10 times bigger. Every digit moves 1 place to the LEFT. The decimal point stays exactly where it is. 3.4 × 10 = 34.",p:decEx("3.4",1,"× 10")},
+  {h:"Example: 0.6 × 10",t:"The 6 is in the tenths. Move it 1 place left: it lands in the ones. So 0.6 × 10 = 6.",p:decEx("0.6",1,"× 10")},
+  {h:"÷ 10: digits move right",t:"Dividing by 10 makes a number 10 times smaller. Every digit moves 1 place to the RIGHT. 45 ÷ 10 = 4.5.",p:decEx("45",-1,"÷ 10")},
+  {h:"Example: 7 ÷ 10",t:"The 7 moves from the ones into the tenths. Now the ones place is empty, so we write a 0 there: 7 ÷ 10 = 0.7.",p:decEx("7",-1,"÷ 10")},
+  {h:"× 100: two places",t:"100 has two zeros, so × 100 moves every digit 2 places left. 2.35 × 100 = 235.",p:decEx("2.35",2,"× 100")},
+  {h:"Place-holder zeros",t:"4.6 × 100: the 4 moves to the hundreds and the 6 moves to the tens. The ones place is empty, but it's before the decimal point, so it needs a 0. 4.6 × 100 = 460, not 46!",p:decEx("4.6",2,"× 100")},
+  {h:"÷ 100: two places right",t:"52 ÷ 100: every digit moves 2 places right. The 5 lands in the tenths and the 2 in the hundredths. Write 0 in the ones: 52 ÷ 100 = 0.52.",p:decEx("52",-2,"÷ 100")},
+  {h:"Example: 3 ÷ 100",t:"The 3 moves 2 places right, into the hundredths. The ones and the tenths are empty, so they both need a 0. 3 ÷ 100 = 0.03.",p:decEx("3",-2,"÷ 100")},
+  {h:"× and ÷ 1000: three places",t:"1000 has three zeros, so the digits move 3 places. 1.5 × 1000 = 1500, and 8 ÷ 1000 = 0.008.",p:decEx("1.5",3,"× 1000")+decEx("8",-3,"÷ 1000")},
+  {h:"Careful: which way?",t:"× makes a number bigger, so digits move LEFT. ÷ makes it smaller, so digits move RIGHT. Check your answer: is it bigger or smaller than where you started?",p:note("×: bigger, move left")+note("÷: smaller, move right")},
+  {h:"Careful: the point stays still",t:"3.4 × 10 is not 3.40! Sticking a 0 on the end of a decimal doesn't change its value. The digits must move: 3.4 × 10 = 34.",p:note("3.4 × 10 = 34","not 3.40")},
+  {h:"Your recipe",t:"1. Bigger or smaller? × moves digits left, ÷ moves them right. 2. Count the zeros: that's how many places. 3. Move every digit. 4. Fill any gaps up to the decimal point with 0.",p:note("count the zeros, move the digits","the point stays still")}
+]};
 var tTool=null,tStep=0,teachTry=null;
 function renderTeach(){
   var L=LESSONS[tTool],st=L.steps[tStep],last=tStep===L.steps.length-1,d="";
@@ -1905,6 +2196,41 @@ function methodFor(k,reveal){
       else if(!r2){st.push(q2+" × "+d+" = "+c2+" exactly.");st.push("Nothing is left over, so nothing is carried.");}
       else{st.push("In the column before: "+q2+" × "+d+" = "+q2*d+".");st.push("Left over: "+c2+" − "+q2*d+" = "+R(r2)+".");st.push("Carry it: write a small "+R(r2)+" in front of the "+P.A[i]+".");}
     }
+  }else if(T==="frac"){
+    var fx=P.x,fn=P.fn,fm=P.fm,fq=P.q,fA=P.ans;
+    if(kind==="u"){
+      title="Finding one part";
+      st.push("The bottom number is "+fn+". It tells you to split "+fx+" into "+fn+" equal parts.");
+      st.push("To split into equal parts, divide: "+fx+" ÷ "+fn+".");
+      st.push("Count up in "+fn+"s until you reach "+fx+": "+(reveal?countTo(fx,fn):fn+", "+2*fn+", "+3*fn+"…")+".");
+      st.push("That's "+R(fq)+" lots of "+fn+", so one part is "+R(fq)+".");
+      pic=barSVG(fn,fm,{x:fx,val:reveal?fq:null,one:true});
+    }else{
+      title="Taking "+fm+" parts";
+      st.push("One part is "+fq+".");
+      st.push("The top number is "+fm+", so you need "+fm+" parts, not just one.");
+      st.push("Multiply: "+fq+" × "+fm+" = "+R(fA)+".");
+      st.push("So "+fracTxt(fm,fn)+" of "+fx+" = "+R(fA)+".");
+      pic=barSVG(fn,fm,{x:fx,val:fq,take:true,total:reveal?fA:null});
+    }
+  }else if(T==="dec"){
+    var dc=+k.slice(1)-3,dq=decSrc(k),de=P.exp[k],dir=P.mul?"left":"right";
+    title="The "+DPL[dc]+" column";
+    st.push((P.mul?"× "+P.f+" makes the number bigger":"÷ "+P.f+" makes the number smaller")+". "+P.f+" has "+P.k+" zero"+(P.k>1?"s":"")+".");
+    st.push("So every digit moves "+R(P.k)+" place"+(P.k>1?"s":"")+" to the "+R(dir)+". The decimal point stays still.");
+    if(de!==""&&dq!==null){
+      st.push("Look "+P.k+" place"+(P.k>1?"s":"")+" to the "+(P.mul?"right":"left")+" in the starting number. Which digit is there?");
+      st.push("It's the "+R(P.o.d[dq])+" in the "+R(DPL[dq])+" column.");
+      st.push("It moves into the "+DPL[dc]+" column: write "+R(P.o.d[dq])+".");
+    }else if(de==="0"){
+      st.push("No digit moves into the "+DPL[dc]+" column.");
+      st.push("But it's between the digits and the decimal point, so it can't be empty.");
+      st.push("Write a "+R(0)+" to hold the place, so every other digit stays where it belongs.");
+    }else{
+      st.push("No digit moves into the "+DPL[dc]+" column.");
+      st.push("So it stays empty. Rub out your digit, then put it in the right column.");
+    }
+    pic=decChart(reveal);
   }else if(T==="rem"){
     var x=P.x,dd=P.d,qq=P.q,RR=P.R;
     if(kind==="a"){
@@ -1970,7 +2296,12 @@ var TIPS={
   tooFew:{fix:"If what's left is as big as the group, you can make another group.",eg:"23 ÷ 4: 4 × 4 = 16 leaves 7, room for one more"},
   remSwap:{fix:"The answer is how many groups. The remainder is the few left over. Don't mix them up.",eg:"23 ÷ 4 = 5 r 3"},
   remTooBig:{fix:"Golden rule: the remainder must be smaller than the number you divide by.",eg:"÷ 4: remainder 0, 1, 2 or 3"},
-  remCount:{fix:"The remainder is what's LEFT: the number take away the full groups.",eg:"23 − 20 = 3"}
+  remCount:{fix:"The remainder is what's LEFT: the number take away the full groups.",eg:"23 − 20 = 3"},
+  fracTop:{fix:"Divide by the BOTTOM number. It tells you how many equal parts there are.",eg:"3/4 of 28: 28 ÷ 4 = 7"},
+  fracStop:{fix:"After finding one part, multiply by the TOP number to take that many parts.",eg:"3/4 of 28: 7 × 3 = 21"},
+  decWay:{fix:"× makes a number bigger: digits move LEFT. ÷ makes it smaller: digits move RIGHT.",eg:"3.4 × 10 = 34, 34 ÷ 10 = 3.4"},
+  decPlaces:{fix:"Count the zeros: 10 moves digits 1 place, 100 moves 2 places, 1000 moves 3 places.",eg:"2.35 × 100 = 235"},
+  decZero:{fix:"Empty places between the digits and the decimal point need a 0 to hold them.",eg:"4.6 × 100 = 460, 3 ÷ 100 = 0.03"}
 };
 function trackSlip(s,by){
   if(!S.recent)S.recent=[];
